@@ -3,9 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://8a4l7ldbfjj1" path="res://asset/分类/菜单表情/菜单图标2.png" id="1_da17f"]
 [ext_resource type="Texture2D" uid="uid://ck0w1rrdiqp8c" path="res://asset/分类/菜单表情/菜单图标1.png" id="2_urqiu"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1v26t"]
-bg_color = Color(0.6, 0.6, 0.6, 0.07450981)
-
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3swwj"]
 load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
 
@@ -70,11 +67,11 @@ atlas = ExtResource("2_urqiu")
 region = Rect2(702, 0, 18, 18)
 
 [node name="PanelContainer" type="PanelContainer" unique_id=1736326926]
+theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(520, 520)
 custom_maximum_size = Vector2(520, 520)
 offset_right = 520.0
 offset_bottom = 520.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_1v26t")
 
 [node name="基础属性" type="MarginContainer" parent="." unique_id=666780084]
 layout_mode = 2

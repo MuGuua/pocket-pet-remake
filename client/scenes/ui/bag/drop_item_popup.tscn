@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="4_close_btn"]
 
 [node name="DropItemPopup" type="CanvasLayer" unique_id=337411058]
+visible = false
 layer = 135
 script = ExtResource("1_script")
 
@@ -26,8 +27,8 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=726695498]
-custom_minimum_size = Vector2(440, 0)
-custom_maximum_size = Vector2(360, 640)
+custom_minimum_size = Vector2(620, 0)
+custom_maximum_size = Vector2(680, 1050)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_style")
 
@@ -41,14 +42,16 @@ layout_mode = 2
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/RootVBox/HeaderRow" unique_id=1553892917]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.952941, 0.745098, 1)
+theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 36
 text = "丢弃物品"
 horizontal_alignment = 1
 
 [node name="TopCloseButton" parent="CenterContainer/PanelContainer/RootVBox/HeaderRow" instance=ExtResource("4_close_btn")]
+custom_maximum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(60, 60)
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -70,10 +73,10 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="ItemNameLabel" type="RichTextLabel" parent="CenterContainer/PanelContainer/RootVBox/ItemRow/ItemInfoVBox" unique_id=1883863541]
+theme_override_font_sizes/normal_font_size = 28
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.952941, 0.745098, 1)
-theme_override_font_sizes/font_size = 18
 text = "物品名称"
 bbcode_enabled = true
 fit_content = true
@@ -83,7 +86,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.780392, 0.733333, 0.690196, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 24
 text = "类型"
 
 [node name="WarningLabel" type="RichTextLabel" parent="CenterContainer/PanelContainer/RootVBox" unique_id=501603370]
@@ -91,7 +94,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.780392, 0.733333, 0.690196, 1)
-theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/normal_font_size = 24
 bbcode_enabled = true
 text = "确定要丢弃吗？"
 fit_content = true
@@ -105,6 +108,7 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="QuantityDecreaseButton" parent="CenterContainer/PanelContainer/RootVBox/QuantityRow" unique_id=971663049 instance=ExtResource("3_action_btn")]
+custom_minimum_size = Vector2(0, 64)
 unique_name_in_owner = true
 layout_mode = 2
 button_label = "-"
@@ -114,17 +118,19 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.952941, 0.745098, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="QuantityIncreaseButton" parent="CenterContainer/PanelContainer/RootVBox/QuantityRow" unique_id=1365482220 instance=ExtResource("3_action_btn")]
+custom_minimum_size = Vector2(0, 64)
 unique_name_in_owner = true
 layout_mode = 2
 button_label = "+"
 
 [node name="QuantityMaxButton" parent="CenterContainer/PanelContainer/RootVBox/QuantityRow" unique_id=588127125 instance=ExtResource("3_action_btn")]
+custom_minimum_size = Vector2(0, 64)
 unique_name_in_owner = true
 layout_mode = 2
 button_label = "最大"
@@ -135,11 +141,14 @@ theme_override_constants/separation = 16
 alignment = 1
 
 [node name="ConfirmButton" parent="CenterContainer/PanelContainer/RootVBox/ActionRow" unique_id=296625635 instance=ExtResource("3_action_btn")]
+custom_minimum_size = Vector2(0, 64)
+theme_type_variation = &"Close"
 unique_name_in_owner = true
 layout_mode = 2
 button_label = "丢弃"
 
 [node name="CancelButton" parent="CenterContainer/PanelContainer/RootVBox/ActionRow" unique_id=124034863 instance=ExtResource("3_action_btn")]
+custom_minimum_size = Vector2(0, 64)
 unique_name_in_owner = true
 layout_mode = 2
 button_label = "取消"

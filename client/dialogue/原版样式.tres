@@ -1,10 +1,14 @@
-[gd_resource type="StyleBoxTexture" format=3 uid="uid://cas61vsp4shl2"]
-
-[ext_resource type="Texture2D" uid="uid://ndp7yrkh47p6" path="res://asset/分类/ui/menu-fan7.png" id="1_7jjgl"]
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://cas61vsp4shl2"]
 
 [resource]
-texture = ExtResource("1_7jjgl")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1098, 0.1608, 0.2706, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.3451, 0.4549, 0.6118, 1)
+anti_aliasing = false

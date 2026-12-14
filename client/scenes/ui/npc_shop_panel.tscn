@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="4_close_btn"]
 
 [node name="NPCShopPanel" type="CanvasLayer" unique_id=365153277]
+visible = false
 layer = 25
 script = ExtResource("1_script")
 
@@ -25,51 +26,66 @@ anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.62)
 
 [node name="Panel" type="PanelContainer" parent="Root" unique_id=860815640]
-custom_maximum_size = Vector2(220, 300)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -170.0
-offset_top = -180.0
-offset_right = 170.0
-offset_bottom = 180.0
+offset_left = -336.0
+offset_top = -450.0
+offset_right = 336.0
+offset_bottom = 450.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("2_style")
 
 [node name="Layout" type="VBoxContainer" parent="Root/Panel" unique_id=837972393]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 18
 
 [node name="HeaderRow" type="HBoxContainer" parent="Root/Panel/Layout" unique_id=1368533424]
 layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="Root/Panel/Layout/HeaderRow" unique_id=1368533425]
+theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 34
 layout_mode = 2
 size_flags_horizontal = 3
 text = "商店"
 horizontal_alignment = 1
 
 [node name="TopCloseButton" parent="Root/Panel/Layout/HeaderRow" instance=ExtResource("4_close_btn")]
+custom_maximum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(64, 64)
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="WalletLabel" type="Label" parent="Root/Panel/Layout" unique_id=494882650]
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 25
 layout_mode = 2
 text = "持有货币：0"
 
-[node name="GoodsContainer" type="VBoxContainer" parent="Root/Panel/Layout" unique_id=186687862]
+[node name="GoodsScroll" type="ScrollContainer" parent="Root/Panel/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="GoodsContainer" type="VBoxContainer" parent="Root/Panel/Layout/GoodsScroll" unique_id=186687862]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="StatusLabel" type="Label" parent="Root/Panel/Layout" unique_id=1593304376]
+theme_override_font_sizes/font_size = 25
 layout_mode = 2
 autowrap_mode = 3
 
 [node name="RuntimeActionButton" parent="Root/Panel/Layout" unique_id=2063865073 instance=ExtResource("3_wv165")]
+custom_minimum_size = Vector2(220, 72)
+button_label = "关闭"
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4

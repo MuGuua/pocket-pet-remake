@@ -13,19 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://bcqr7w3fwkyex" path="res://asset/分类/ui/战斗ui.png" id="7_battle_ui"]
 [ext_resource type="StyleBox" uid="uid://cas61vsp4shl2" path="res://dialogue/原版样式.tres" id="8_3511k"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f8dlf"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cywj5"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ww1p6"]
-atlas = ExtResource("7_battle_ui")
-region = Rect2(0, 0, 172, 32)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7hnyd"]
-texture = SubResource("AtlasTexture_ww1p6")
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7hnyd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tx6cj"]
 atlas = ExtResource("7_battle_ui")
@@ -35,25 +23,17 @@ region = Rect2(178, 0, 36, 36)
 atlas = ExtResource("7_battle_ui")
 region = Rect2(0, 49, 20, 18)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dddu7"]
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_7hnyd"]
 atlas = ExtResource("7_battle_ui")
 region = Rect2(20, 49, 20, 18)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3511k"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dddu7"]
 atlas = ExtResource("7_battle_ui")
 region = Rect2(40, 49, 20, 18)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_puhd7"]
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_3511k"]
 atlas = ExtResource("7_battle_ui")
 region = Rect2(60, 49, 20, 18)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mpswg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_puhd7"]
 atlas = ExtResource("7_battle_ui")
@@ -184,6 +164,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="CommandStatusBar" type="PanelContainer" parent="UILayer" unique_id=572195129]
+theme_type_variation = &"Inset"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(760, 60)
 layout_mode = 1
@@ -195,7 +176,6 @@ offset_right = 380.0
 offset_bottom = 60.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_f8dlf")
 script = ExtResource("6")
 
 [node name="StatusMargin" type="MarginContainer" parent="UILayer/CommandStatusBar" unique_id=1646323915]
@@ -224,13 +204,12 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 76.0
-offset_top = -307.0
-offset_right = 70.0
-offset_bottom = -163.0
+offset_left = 20.0
+offset_top = -288.0
+offset_right = -20.0
+offset_bottom = -148.0
 grow_horizontal = 2
 grow_vertical = 0
-scale = Vector2(0.8, 0.8)
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cywj5")
 script = ExtResource("3")
 
@@ -242,27 +221,30 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="UILayer/ActionPanel/ActionMargin/ActionVBox" unique_id=1986808873]
+theme_type_variation = &"Inset"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_7hnyd")
 
 [node name="ButtonRow" type="HBoxContainer" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer" unique_id=469007977]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
-theme_override_constants/separation = -4
+theme_override_constants/separation = 8
 
 [node name="AttackButton" type="Button" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow" unique_id=2099984467]
+theme_override_font_sizes/font_size = 26
+theme_override_constants/icon_max_width = 62
+texture_filter = 1
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "攻击"
+icon = SubResource("AtlasTexture_i7iau")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_7hnyd")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_7hnyd")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_7hnyd")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_7hnyd")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_7hnyd")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_7hnyd")
 
 [node name="TextureRect" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/AttackButton" unique_id=404267883]
+mouse_filter = 2
 visible = false
 custom_minimum_size = Vector2(144, 144)
 layout_mode = 1
@@ -282,6 +264,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="TextureRect" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/AttackButton/TextureRect" unique_id=1502504028]
+mouse_filter = 2
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 1
 anchors_preset = 8
@@ -300,17 +283,20 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="SkillButton" type="Button" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow" unique_id=1017588627]
+theme_override_font_sizes/font_size = 26
+theme_override_constants/icon_max_width = 62
+texture_filter = 1
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "技能"
+icon = SubResource("AtlasTexture_7hnyd")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_dddu7")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_dddu7")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_dddu7")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_dddu7")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_dddu7")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_dddu7")
 
 [node name="TextureRect2" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/SkillButton" unique_id=751739364]
+mouse_filter = 2
 visible = false
 custom_minimum_size = Vector2(144, 144)
 layout_mode = 1
@@ -324,6 +310,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="TextureRect2" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/SkillButton/TextureRect2" unique_id=45649261]
+mouse_filter = 2
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 1
 anchors_preset = 8
@@ -342,17 +329,20 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="ItemButton" type="Button" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow" unique_id=571100429]
+theme_override_font_sizes/font_size = 26
+theme_override_constants/icon_max_width = 62
+texture_filter = 1
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "物品"
+icon = SubResource("AtlasTexture_dddu7")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_3511k")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_3511k")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_3511k")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_3511k")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_3511k")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_3511k")
 
 [node name="TextureRect3" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/ItemButton" unique_id=1645303161]
+mouse_filter = 2
 visible = false
 custom_minimum_size = Vector2(144, 144)
 layout_mode = 1
@@ -366,6 +356,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="TextureRect3" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/ItemButton/TextureRect3" unique_id=337520280]
+mouse_filter = 2
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 1
 anchors_preset = 8
@@ -384,17 +375,20 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="AutoButton" type="Button" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow" unique_id=1352302089]
+theme_override_font_sizes/font_size = 26
+theme_override_constants/icon_max_width = 62
+texture_filter = 1
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "自动"
+icon = SubResource("AtlasTexture_3511k")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_puhd7")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_puhd7")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_puhd7")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_puhd7")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_puhd7")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_puhd7")
 
 [node name="TextureRect4" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/AutoButton" unique_id=1383654025]
+mouse_filter = 2
 visible = false
 custom_minimum_size = Vector2(144, 144)
 layout_mode = 1
@@ -408,6 +402,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="TextureRect4" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/AutoButton/TextureRect4" unique_id=297573027]
+mouse_filter = 2
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 1
 anchors_preset = 8
@@ -426,17 +421,20 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="EscapeButton" type="Button" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow" unique_id=468408827]
+theme_override_font_sizes/font_size = 26
+theme_override_constants/icon_max_width = 62
+texture_filter = 1
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "逃跑"
+icon = SubResource("AtlasTexture_puhd7")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_mpswg")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_mpswg")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_mpswg")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_mpswg")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_mpswg")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_mpswg")
 
 [node name="TextureRect5" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/EscapeButton" unique_id=910976866]
+mouse_filter = 2
 visible = false
 custom_minimum_size = Vector2(144, 144)
 layout_mode = 1
@@ -450,6 +448,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="TextureRect5" type="TextureRect" parent="UILayer/ActionPanel/ActionMargin/ActionVBox/PanelContainer/ButtonRow/EscapeButton/TextureRect5" unique_id=1851275207]
+mouse_filter = 2
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 1
 anchors_preset = 8

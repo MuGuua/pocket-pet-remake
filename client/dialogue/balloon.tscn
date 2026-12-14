@@ -1,7 +1,6 @@
 [gd_scene load_steps=13 format=3 uid="uid://bfj0xufemgtb1"]
 
 [ext_resource type="Script" uid="uid://5re5ibp0mt7" path="res://dialogue/balloon.gd" id="1_36de5"]
-[ext_resource type="Texture2D" uid="uid://b14uth18afl4i" path="res://asset/分类/ui/menu-fan6.png" id="2_3fodd"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/dialogue_label.tscn" id="2_a8ve6"]
 [ext_resource type="StyleBox" uid="uid://cas61vsp4shl2" path="res://dialogue/原版样式.tres" id="3_0hx7h"]
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/dialogue_responses_menu.gd" id="3_72ixx"]
@@ -66,13 +65,6 @@ MarginContainer/constants/margin_right = 18
 MarginContainer/constants/margin_top = 10
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_qkmqt")
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_267us"]
-texture = ExtResource("2_3fodd")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-
 [node name="ExampleBalloon" type="CanvasLayer"]
 layer = 100
 script = ExtResource("1_36de5")
@@ -108,18 +100,18 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="NpcName" type="PanelContainer" parent="Balloon/DialogueVBox/SpeakerRow"]
+theme_type_variation = &"Inset"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxTexture_267us")
 
 [node name="CharacterLabel" type="RichTextLabel" parent="Balloon/DialogueVBox/SpeakerRow/NpcName"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 bbcode_enabled = true
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/normal_font_size = 14
+theme_override_colors/default_color = Color(1.0, 0.8549, 0.4392, 1)
+theme_override_font_sizes/normal_font_size = 26
 text = "Character"
 fit_content = true
 scroll_active = false
@@ -143,19 +135,19 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="PlayerName" type="PanelContainer" parent="Balloon/DialogueVBox/SpeakerRow"]
+theme_type_variation = &"Inset"
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxTexture_267us")
 
 [node name="PlayerCharacterLabel" type="RichTextLabel" parent="Balloon/DialogueVBox/SpeakerRow/PlayerName"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 bbcode_enabled = true
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/normal_font_size = 14
+theme_override_colors/default_color = Color(1.0, 0.8549, 0.4392, 1)
+theme_override_font_sizes/normal_font_size = 26
 text = "Player"
 fit_content = true
 scroll_active = false
@@ -227,6 +219,9 @@ script = ExtResource("3_72ixx")
 response_template = NodePath("ResponseExample")
 
 [node name="ResponseExample" type="Button" parent="Balloon/ResponsesMenu"]
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "Response example"
 

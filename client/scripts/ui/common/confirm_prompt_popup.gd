@@ -245,10 +245,11 @@ func _set_continue_button_label(label_text: String) -> void:
     var resolved_label: String = label_text.strip_edges()
     if resolved_label.is_empty():
         resolved_label = DEFAULT_CONFIRM_LABEL
-    _continue_button.text = resolved_label
     var nested_label: Label = _continue_button.get_node_or_null("TextureRect/Control/Control") as Label
     if nested_label != null:
         nested_label.text = resolved_label
+    else:
+        _continue_button.text = resolved_label
 
 
 ## 处理底部继续按钮点击。

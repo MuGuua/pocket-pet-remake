@@ -4,16 +4,17 @@ signal menu_item_selected(item: Dictionary)
 
 const MENU_ICON_1: Texture2D = preload("res://asset/分类/菜单表情/菜单图标1.png")
 const MENU_ICON_2: Texture2D = preload("res://asset/分类/菜单表情/菜单图标2.png")
-const ICON_SIZE := 16
+## 菜单图集按每格 18 像素排列。
+const ICON_SIZE: int = 18
 const TAB_TEXT_COLOR := Color(0.82, 0.9, 0.98, 1.0)
 const TAB_ACTIVE_COLOR := Color(1.0, 0.88, 0.35, 1.0)
 const ITEM_TEXT_COLOR := Color(0.86, 0.92, 0.96, 1.0)
 const ITEM_ACTIVE_COLOR := Color(1.0, 0.93, 0.52, 1.0)
 const ITEM_HOVER_COLOR := Color(0.96, 0.96, 0.78, 1.0)
 const ITEM_SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.85)
-const ITEM_ACTIVE_BACKGROUND := Color(0.22, 0.32, 0.44, 0.55)
+const ITEM_ACTIVE_BACKGROUND := Color(0.3, 0.42, 0.6, 1.0)
 const ITEM_HOVER_BACKGROUND := Color(0.18, 0.24, 0.34, 0.45)
-const ITEM_IDLE_BACKGROUND := Color(0.0, 0.0, 0.0, 0.0)
+const ITEM_IDLE_BACKGROUND := Color(0.14, 0.22, 0.35, 1.0)
 
 const MENU_DATA: Array[Dictionary] = [
 	{
@@ -185,7 +186,7 @@ func _build_tabs() -> void:
 		tab_label.add_theme_color_override("font_color", TAB_TEXT_COLOR)
 		tab_label.add_theme_color_override("font_outline_color", ITEM_SHADOW_COLOR)
 		tab_label.add_theme_constant_override("outline_size", 3)
-		tab_label.add_theme_font_size_override("font_size", 12)
+		tab_label.add_theme_font_size_override("font_size", 25)
 		tab_label.gui_input.connect(_on_tab_gui_input.bind(index))
 		tab_label.mouse_entered.connect(_on_tab_mouse_entered.bind(index))
 		tab_label.mouse_exited.connect(_on_tab_mouse_exited.bind(index))
@@ -223,6 +224,7 @@ func _refresh_items() -> void:
 	for item in items:
 		var row_panel := PanelContainer.new()
 		row_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		row_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		row_panel.add_theme_stylebox_override("panel", _make_row_stylebox(ITEM_IDLE_BACKGROUND))
 
@@ -240,10 +242,8 @@ func _refresh_items() -> void:
 		text_label.add_theme_color_override("font_color", ITEM_TEXT_COLOR)
 		text_label.add_theme_color_override("font_outline_color", ITEM_SHADOW_COLOR)
 		text_label.add_theme_constant_override("outline_size", 3)
-		text_label.add_theme_font_size_override("font_size", 12)
+		text_label.add_theme_font_size_override("font_size", 25)
 		row_box.add_child(text_label)
-
-		row_box.add_child(_create_item_icon(item))
 
 		row_panel.set_meta("text_label", text_label)
 		row_panel.mouse_entered.connect(_on_item_mouse_entered.bind(_item_rows.size()))
@@ -319,9 +319,10 @@ func _create_item_icon(item: Dictionary) -> Control:
 	var icon_ref := String(item.get("icon", ""))
 	var texture := _build_icon_texture(icon_ref)
 	var texture_rect := TextureRect.new()
-	texture_rect.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	texture_rect.custom_minimum_size = Vector2(36, 36)
+	texture_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	texture_rect.texture = texture
 	return texture_rect
 

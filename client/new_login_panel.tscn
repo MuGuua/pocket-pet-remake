@@ -3,7 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://jyge6y7qmydb" path="res://asset/分类/ui/登录背景1.png" id="1_rcf7s"]
 [ext_resource type="Script" uid="uid://qu4m2vv5ney8" path="res://scripts/auth/new_login_panel.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://w37fxv6rh74c" path="res://asset/分类/新补充图标/cover1.png" id="2_q8jaj"]
-[ext_resource type="StyleBox" uid="uid://cas61vsp4shl2" path="res://dialogue/原版样式.tres" id="4_aocfx"]
 [ext_resource type="PackedScene" uid="uid://bryjwvh0cp7mp" path="res://scenes/ui/common/runtime_action_button.tscn" id="5_action_btn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i7iau"]
@@ -36,9 +35,9 @@ z_index = 20
 custom_minimum_size = Vector2(18, 18)
 custom_maximum_size = Vector2(18, 18)
 layout_mode = 0
-offset_left = 155.0
+offset_left = 462.0
 offset_top = 274.0
-offset_right = 173.0
+offset_right = 480.0
 offset_bottom = 292.0
 mouse_filter = 2
 texture = ExtResource("2_q8jaj")
@@ -52,50 +51,50 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 168
-theme_override_constants/margin_top = 269
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 62
+theme_override_constants/margin_left = 494
+theme_override_constants/margin_top = 803
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 60
 
 [node name="OptionsVBox" type="VBoxContainer" parent="Control/MarginContainer" unique_id=512789813]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 14
 
 [node name="Button" type="Button" parent="Control/MarginContainer/OptionsVBox" unique_id=476013006]
-custom_minimum_size = Vector2(0, 28)
+theme_override_font_sizes/font_size = 25
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-flat = true
 
 [node name="Button2" type="Button" parent="Control/MarginContainer/OptionsVBox" unique_id=1610432111]
-custom_minimum_size = Vector2(0, 28)
+theme_override_font_sizes/font_size = 25
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-flat = true
 
 [node name="Button3" type="Button" parent="Control/MarginContainer/OptionsVBox" unique_id=564835448]
-custom_minimum_size = Vector2(0, 28)
+theme_override_font_sizes/font_size = 25
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-flat = true
 
 [node name="Button4" type="Button" parent="Control/MarginContainer/OptionsVBox" unique_id=1676332868]
-custom_minimum_size = Vector2(0, 28)
+theme_override_font_sizes/font_size = 25
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-flat = true
 
 [node name="Button5" type="Button" parent="Control/MarginContainer/OptionsVBox" unique_id=983875450]
-custom_minimum_size = Vector2(0, 28)
+theme_override_font_sizes/font_size = 25
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-flat = true
 
 [node name="CredentialsBackdrop" type="ColorRect" parent="Control" unique_id=1495397000]
 unique_name_in_owner = true
@@ -118,10 +117,10 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="CredentialsPanel" type="PanelContainer" parent="Control/CredentialsBackdrop/CredentialsCenter" unique_id=1169903879]
+theme_type_variation = &"LoginCard"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(188, 150)
+custom_minimum_size = Vector2(620, 0)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("4_aocfx")
 
 [node name="CredentialsMargin" type="MarginContainer" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel" unique_id=814882971]
 layout_mode = 2
@@ -135,30 +134,33 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="CredentialsTitle" type="Label" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox" unique_id=2073080136]
+theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 34
 text = "登录游戏"
 horizontal_alignment = 1
 
 [node name="Account" type="Label" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox" unique_id=1167056702]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 25
 text = "账号"
 
 [node name="AccountInput" type="LineEdit" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox" unique_id=48932622]
+theme_override_font_sizes/font_size = 25
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 text = "demo"
 
 [node name="Password" type="Label" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox" unique_id=1252653549]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 25
 text = "密码"
 
 [node name="PasswordInput" type="LineEdit" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox" unique_id=1669480607]
+theme_override_font_sizes/font_size = 25
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 text = "demo123"
 secret = true
@@ -167,13 +169,14 @@ secret = true
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 25
 text = "确认密码"
 
 [node name="ConfirmPasswordInput" type="LineEdit" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox"]
+theme_override_font_sizes/font_size = 25
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 placeholder_text = "请再次输入密码"
 secret = true
@@ -191,7 +194,7 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 25
 clip_text = true
 
 [node name="Control" type="Control" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox/CredentialsHint/HBoxContainer" unique_id=1236430631]
@@ -200,7 +203,7 @@ layout_mode = 2
 
 [node name="RegisterButton" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox/CredentialsHint/HBoxContainer" unique_id=1480994053 instance=ExtResource("5_action_btn")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(38, 18)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 button_label = "注册"
 
@@ -210,13 +213,14 @@ theme_override_constants/separation = 5
 alignment = 1
 
 [node name="ConfirmButton" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox/CredentialsButtons" unique_id=1629420855 instance=ExtResource("5_action_btn")]
+theme_type_variation = &"Primary"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 22)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 button_label = "登录"
 
 [node name="CancelButton" parent="Control/CredentialsBackdrop/CredentialsCenter/CredentialsPanel/CredentialsMargin/CredentialsVBox/CredentialsButtons" unique_id=2092470218 instance=ExtResource("5_action_btn")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 22)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 button_label = "取消"

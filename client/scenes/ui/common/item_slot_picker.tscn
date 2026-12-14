@@ -1,15 +1,7 @@
 [gd_scene format=3 uid="uid://bqt6h84bb0hin"]
 
 [ext_resource type="Script" uid="uid://pgvxw0k13ui" path="res://scripts/ui/common/item_slot_picker.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://b14uth18afl4i" path="res://asset/分类/ui/menu-fan6.png" id="2_panel"]
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="3_close_btn"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = ExtResource("2_panel")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
 
 [node name="ItemSlotPicker" type="Control" unique_id=970526074]
 custom_minimum_size = Vector2(500, 300)
@@ -31,8 +23,8 @@ custom_minimum_size = Vector2(500, 300)
 layout_mode = 2
 
 [node name="Title" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=1417693063]
+theme_type_variation = &"Inset"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="HeaderRow" type="HBoxContainer" parent="ScrollContainer/VBoxContainer/Title" unique_id=1776440340]
 layout_mode = 2
@@ -62,8 +54,8 @@ custom_maximum_size = Vector2(-1, -1)
 layout_mode = 2
 
 [node name="PanelRoot" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=44349300]
+theme_type_variation = &"Inset"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="MainVBox" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelRoot" unique_id=2025900064]
 layout_mode = 2

@@ -3,22 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://8a4l7ldbfjj1" path="res://asset/分类/菜单表情/菜单图标2.png" id="1_f6ayu"]
 [ext_resource type="Texture2D" uid="uid://ck0w1rrdiqp8c" path="res://asset/分类/菜单表情/菜单图标1.png" id="1_o7twh"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bk641"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.15294118, 0.1764706, 0.27058825, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xw5ed"]
-bg_color = Color(0.6, 0.6, 0.6, 0.023529412)
-border_color = Color(0.15294118, 0.1764706, 0.27058825, 1)
-
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3swwj"]
 load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
 
@@ -123,16 +107,16 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 28
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1644860254]
+theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(0, 930)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bk641")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1665257771]
 layout_mode = 2
 
 [node name="等级" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=832253999]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/等级" unique_id=446163635]
 custom_minimum_size = Vector2(0, 70)
@@ -164,8 +148,8 @@ text = "0"
 vertical_alignment = 1
 
 [node name="生命" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1029560063]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/生命" unique_id=1097938044]
 custom_minimum_size = Vector2(0, 70)
@@ -207,8 +191,8 @@ theme_override_font_sizes/font_size = 32
 text = "1500000"
 
 [node name="精力" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1422600862]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/精力" unique_id=74320962]
 custom_minimum_size = Vector2(0, 70)
@@ -252,8 +236,8 @@ text = "1000"
 vertical_alignment = 1
 
 [node name="元素属性" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=373295253]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/元素属性" unique_id=1984647627]
 custom_minimum_size = Vector2(0, 70)
@@ -285,8 +269,8 @@ text = "风"
 vertical_alignment = 1
 
 [node name="经验" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=2145269013]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/经验" unique_id=894313624]
 custom_minimum_size = Vector2(0, 70)
@@ -324,8 +308,8 @@ text = "（满级）"
 vertical_alignment = 1
 
 [node name="飞升" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1809917935]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/飞升" unique_id=348353964]
 custom_minimum_size = Vector2(0, 70)
@@ -363,8 +347,8 @@ text = "(100%)"
 vertical_alignment = 1
 
 [node name="转职" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=353857612]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/转职" unique_id=954327758]
 custom_minimum_size = Vector2(0, 70)
@@ -402,8 +386,8 @@ text = "（满级）"
 vertical_alignment = 1
 
 [node name="攻击和防御" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1440298218]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/攻击和防御" unique_id=1339563613]
 custom_minimum_size = Vector2(0, 70)
@@ -468,8 +452,8 @@ text = "50000"
 vertical_alignment = 1
 
 [node name="速度和法力" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=341620021]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/速度和法力" unique_id=1613886842]
 custom_minimum_size = Vector2(0, 70)
@@ -534,8 +518,8 @@ text = "50000"
 vertical_alignment = 1
 
 [node name="命中和闪避" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1033469030]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/命中和闪避" unique_id=196053399]
 custom_minimum_size = Vector2(0, 70)
@@ -600,8 +584,8 @@ text = "200"
 vertical_alignment = 1
 
 [node name="致命和爆伤" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1629352109]
+theme_type_variation = &"StatRow"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/致命和爆伤" unique_id=1740715715]
 custom_minimum_size = Vector2(0, 70)

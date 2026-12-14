@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cyno3jl548n14" path="res://scenes/ui/common/continue_button.tscn" id="3_80pdx"]
 
 [node name="NPCDialoguePanel" type="CanvasLayer" unique_id=1513106823]
+visible = false
 layer = 25
 script = ExtResource("1_script")
 
@@ -49,10 +50,10 @@ custom_maximum_size = Vector2(-1, 60)
 layout_mode = 2
 
 [node name="NpcSpeakerPanel" type="PanelContainer" parent="Root/DialogueVBox/SpeakerRow" unique_id=1930243910]
+theme_type_variation = &"Inset"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/panel = ExtResource("2_style")
 
 [node name="NpcSpeakerLabel" type="RichTextLabel" parent="Root/DialogueVBox/SpeakerRow/NpcSpeakerPanel" unique_id=1606228021]
 unique_name_in_owner = true
@@ -73,10 +74,10 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="PlayerSpeakerPanel" type="PanelContainer" parent="Root/DialogueVBox/SpeakerRow" unique_id=2005081550]
+theme_type_variation = &"Inset"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/panel = ExtResource("2_style")
 
 [node name="PlayerSpeakerLabel" type="RichTextLabel" parent="Root/DialogueVBox/SpeakerRow/PlayerSpeakerPanel" unique_id=679601457]
 unique_name_in_owner = true

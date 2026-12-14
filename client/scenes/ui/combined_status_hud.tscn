@@ -5,19 +5,22 @@
 [ext_resource type="PackedScene" uid="uid://b3b8oimufog6p" path="res://scenes/ui/pet_status_hud.tscn" id="3_pet_hud"]
 
 [node name="CombinedStatusHud" type="Control" unique_id=731811915]
-custom_minimum_size = Vector2(555, 150)
+custom_minimum_size = Vector2(308, 256)
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")
 
 [node name="PlayerStatusHud" parent="." unique_id=1429428777 instance=ExtResource("2_player_hud")]
+offset_bottom = 126.0
+offset_right = 308.0
 unique_name_in_owner = true
 layout_mode = 0
 
 [node name="PetStatusHud" parent="." unique_id=1300277835 instance=ExtResource("3_pet_hud")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 250.0
-offset_right = 450.0
-offset_bottom = 100.0
+offset_left = 0.0
+offset_top = 136.0
+offset_right = 286.0
+offset_bottom = 254.0

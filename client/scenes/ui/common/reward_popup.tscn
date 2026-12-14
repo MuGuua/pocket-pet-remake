@@ -10,6 +10,7 @@
 bg_color = Color(0.6, 0.6, 0.6, 0)
 
 [node name="RewardPopup" type="CanvasLayer" unique_id=608777489]
+visible = false
 layer = 130
 script = ExtResource("1_script")
 

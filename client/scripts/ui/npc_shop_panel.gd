@@ -7,12 +7,15 @@ signal buy_requested(item_id: int, price_copper: int)
 signal panel_closed
 
 @onready var _root: Control = $Root
-@onready var _title_label: Label = get_node_or_null("Root/Panel/Layout/TitleLabel") as Label
+@onready var _title_label: Label = get_node_or_null("Root/Panel/Layout/HeaderRow/TitleLabel") as Label
 @onready var _wallet_label: Label = get_node_or_null("Root/Panel/Layout/WalletLabel") as Label
-@onready var _goods_container: VBoxContainer = get_node_or_null("Root/Panel/Layout/GoodsContainer") as VBoxContainer
+@onready var _goods_container: VBoxContainer = get_node_or_null("Root/Panel/Layout/GoodsScroll/GoodsContainer") as VBoxContainer
 @onready var _status_label: Label = get_node_or_null("Root/Panel/Layout/StatusLabel") as Label
 @onready var _top_close_button: BaseButton = %TopCloseButton
 @onready var _close_button: BaseButton = get_node_or_null("Root/Panel/Layout/RuntimeActionButton") as BaseButton
+
+## 复用场景按钮，购买参数始终来自当前商品快照。
+const GOODS_ROW: PackedScene = preload("res://scenes/ui/common/option_row.tscn")
 
 ## 当前商店 NPC 实体 ID，购买请求必须原样带回服务端做 proximity 校验。
 var _shop_entity_id: int = 0
@@ -104,7 +107,8 @@ func _rebuild_goods(goods_variant: Variant) -> void:
 		var item_id: int = int(good_payload.get("item_id", 0))
 		var item_name: String = str(good_payload.get("item_name", "未知物品"))
 		var price_copper: int = int(good_payload.get("price_copper", 0))
-		var buy_button: Button = Button.new()
+		var buy_button: Button = GOODS_ROW.instantiate() as Button
+		buy_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		buy_button.text = "%s - %d 铜" % [item_name, price_copper]
 		buy_button.pressed.connect(_on_buy_button_pressed.bind(item_id, price_copper))
 		_goods_container.add_child(buy_button)

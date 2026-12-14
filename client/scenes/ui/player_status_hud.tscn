@@ -1,58 +1,20 @@
 [gd_scene format=3 uid="uid://fei6e0dy6v42"]
 
 [ext_resource type="Script" uid="uid://b0uh7cutiu4cq" path="res://scripts/ui/player_status_hud.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bvoloxh3jme4a" path="res://asset/WenrexaAssetsUI_SciFI/PNG/Button02.png" id="2_4erph"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.0627451, 0.0941176, 0.14902, 0.82)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.631373, 0.819608, 0.980392, 0.35)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_y1mnv"]
-texture = ExtResource("2_4erph")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.101960786, 0.13333334, 0.2, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+bg_color = Color(0.0627, 0.1059, 0.1922, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
-bg_color = Color(0.8627451, 0.19607843, 0.18431373, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+bg_color = Color(0.9804, 0.3843, 0.3961, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mp_fill"]
-bg_color = Color(0.22745098, 0.48235294, 0.972549, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+bg_color = Color(0.3451, 0.7373, 1.0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exp_fill"]
-bg_color = Color(0.23529412, 0.72156864, 0.30588236, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+bg_color = Color(0.5608, 0.8549, 0.4078, 1)
 
 [node name="PlayerStatusHud" type="PanelContainer" unique_id=946201253]
 custom_minimum_size = Vector2(250, 120)
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 script = ExtResource("1_script")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1772379406]
@@ -67,8 +29,8 @@ layout_mode = 2
 theme_override_constants/separation = 5
 
 [node name="PanelContainer" type="PanelContainer" parent="Margin/HBox" unique_id=1236140898]
+theme_type_variation = &"Inset"
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_y1mnv")
 
 [node name="AvatarButton" type="TextureButton" parent="Margin/HBox/PanelContainer" unique_id=734011091]
 unique_name_in_owner = true

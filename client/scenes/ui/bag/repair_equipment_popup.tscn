@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="4_close_btn"]
 
 [node name="RepairEquipmentPopup" type="CanvasLayer" unique_id=785339992]
+visible = false
 layer = 135
 script = ExtResource("1_script")
 
@@ -21,10 +22,6 @@ color = Color(0.039215688, 0.078431375, 0.14117648, 0.45)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 59.0
-offset_top = 246.0
-offset_right = -41.0
-offset_bottom = -574.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -49,17 +46,17 @@ layout_mode = 2
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/RootVBox/HeaderRow" unique_id=393057618]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.952941, 0.745098, 1)
+theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 36
 text = "修复装备"
 horizontal_alignment = 1
 
 [node name="TopCloseButton" parent="CenterContainer/PanelContainer/RootVBox/HeaderRow" unique_id=1503999159 instance=ExtResource("4_close_btn")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 72)
-custom_maximum_size = Vector2(80, 80)
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(64, 64)
 layout_mode = 2
 
 [node name="ItemRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/RootVBox" unique_id=355991249]
@@ -80,10 +77,10 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
 [node name="ItemNameLabel" type="RichTextLabel" parent="CenterContainer/PanelContainer/RootVBox/ItemRow/ItemInfoVBox" unique_id=768477478]
+theme_override_font_sizes/normal_font_size = 28
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.952941, 0.745098, 1)
-theme_override_font_sizes/font_size = 26
 text = "物品名称"
 bbcode_enabled = true
 fit_content = true
@@ -93,7 +90,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.780392, 0.733333, 0.690196, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "类型"
 
 [node name="WarningLabel" type="RichTextLabel" parent="CenterContainer/PanelContainer/RootVBox" unique_id=123548708]
@@ -101,7 +98,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 192)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.780392, 0.733333, 0.690196, 1)
-theme_override_font_sizes/normal_font_size = 26
+theme_override_font_sizes/normal_font_size = 24
 bbcode_enabled = true
 text = "确定要修复吗？"
 fit_content = true
@@ -114,6 +111,7 @@ theme_override_constants/separation = 32
 alignment = 1
 
 [node name="ConfirmButton" parent="CenterContainer/PanelContainer/RootVBox/ActionRow" unique_id=2057624979 instance=ExtResource("3_action_btn")]
+theme_type_variation = &"Primary"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2

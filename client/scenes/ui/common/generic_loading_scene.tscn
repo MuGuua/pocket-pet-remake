@@ -3,9 +3,6 @@
 [ext_resource type="Script" uid="uid://crj7er4464mbc" path="res://scripts/ui/common/generic_loading_scene.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bbdml4hgk78pf" path="res://asset/分类/新补充图标/loading2.png" id="2_4is55"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4is55"]
-bg_color = Color(0, 0, 0, 0.3254902)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_54nt4"]
 atlas = ExtResource("2_4is55")
 region = Rect2(0, 0, 26, 42)
@@ -46,6 +43,7 @@ animations = [{
 load_path = "res://.godot/imported/loading1.png-23421f8dafd382c143fb10b06b070f16.ctex"
 
 [node name="GenericLoadingScene" type="CanvasLayer" unique_id=1305943536]
+visible = false
 layer = 50
 script = ExtResource("1_script")
 
@@ -72,10 +70,10 @@ anchor_right = 1.0
 grow_horizontal = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="Root/PanelContainer" unique_id=45935961]
+theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 size_flags_vertical = 8
-theme_override_styles/panel = SubResource("StyleBoxFlat_4is55")
 
 [node name="ScrollClip" type="Control" parent="Root/PanelContainer/PanelContainer" unique_id=1995287065]
 unique_name_in_owner = true

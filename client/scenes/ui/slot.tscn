@@ -1,14 +1,7 @@
 [gd_scene format=3 uid="uid://cy7ymccdw2m71"]
 
 [ext_resource type="Script" uid="uid://mmt00s53tam" path="res://scripts/ui/bag/bag_slot.gd" id="1_bagslot"]
-[ext_resource type="Texture2D" uid="uid://bfi02xl85inkq" path="res://asset/分类/ui/bagUI.png" id="1_jkamp"]
 [ext_resource type="Texture2D" uid="uid://bg7kgmud53t26" path="res://asset/分类/新补充图标/ico.png" id="3_c886m"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pag2s"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_empty"]
-atlas = ExtResource("1_jkamp")
-region = Rect2(485, 528, 16, 16)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y1mnv"]
 bg_color = Color(0.12225222, 0.12225225, 0.12225217, 0.5882353)
@@ -18,6 +11,7 @@ atlas = ExtResource("3_c886m")
 region = Rect2(80, 48, 16, 16)
 
 [node name="Slot" type="Button" unique_id=320579853]
+theme_type_variation = &"InventorySlot"
 custom_minimum_size = Vector2(88, 88)
 custom_maximum_size = Vector2(88, 88)
 propagate_maximum_size = true
@@ -33,32 +27,8 @@ offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_pag2s")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_pag2s")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_pag2s")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_pag2s")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_pag2s")
 toggle_mode = true
 script = ExtResource("1_bagslot")
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1221487482]
-custom_minimum_size = Vector2(88, 88)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -44.0
-offset_right = 44.0
-offset_bottom = 44.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("AtlasTexture_empty")
-expand_mode = 1
-stretch_mode = 4
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=980126358]
 layout_mode = 1

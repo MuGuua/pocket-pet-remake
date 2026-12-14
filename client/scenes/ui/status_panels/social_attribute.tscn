@@ -3,22 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://8a4l7ldbfjj1" path="res://asset/分类/菜单表情/菜单图标2.png" id="1_supve"]
 [ext_resource type="Texture2D" uid="uid://ck0w1rrdiqp8c" path="res://asset/分类/菜单表情/菜单图标1.png" id="2_rbxq3"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bk641"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.15294118, 0.1764706, 0.27058825, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xw5ed"]
-bg_color = Color(0.6, 0.6, 0.6, 0.023529412)
-border_color = Color(0.15294118, 0.1764706, 0.27058825, 1)
-
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_b3332"]
 load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
 
@@ -81,17 +65,17 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 28
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=2138172400]
+theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(0, 930)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bk641")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1150654414]
 layout_mode = 2
 
 [node name="家族" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1471503065]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/家族" unique_id=1700039694]
 custom_minimum_size = Vector2(0, 70)
@@ -123,9 +107,9 @@ theme_override_font_sizes/font_size = 32
 text = "无"
 
 [node name="背包数量" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=753303679]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/背包数量" unique_id=1028520790]
 custom_minimum_size = Vector2(0, 70)
@@ -157,9 +141,9 @@ theme_override_font_sizes/font_size = 32
 text = "50"
 
 [node name="人品值" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1237313512]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/人品值" unique_id=2123032773]
 custom_minimum_size = Vector2(0, 70)
@@ -191,9 +175,9 @@ theme_override_font_sizes/font_size = 32
 text = "无"
 
 [node name="活力值" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=811079095]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/活力值" unique_id=1389523515]
 custom_minimum_size = Vector2(0, 70)
@@ -225,9 +209,9 @@ theme_override_font_sizes/font_size = 32
 text = "0"
 
 [node name="战神积分" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=375353737]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/战神积分" unique_id=823684407]
 custom_minimum_size = Vector2(0, 70)
@@ -259,9 +243,9 @@ theme_override_font_sizes/font_size = 32
 text = "0"
 
 [node name="战神高级积分" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1905862046]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/战神高级积分" unique_id=1136954649]
 custom_minimum_size = Vector2(0, 70)
@@ -293,9 +277,9 @@ theme_override_font_sizes/font_size = 32
 text = "无"
 
 [node name="爱心值" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=333285805]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/爱心值" unique_id=1869764037]
 custom_minimum_size = Vector2(0, 70)
@@ -327,9 +311,9 @@ theme_override_font_sizes/font_size = 32
 text = "无"
 
 [node name="人缘值" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1593925491]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/人缘值" unique_id=1927359966]
 custom_minimum_size = Vector2(0, 70)
@@ -361,9 +345,9 @@ theme_override_font_sizes/font_size = 32
 text = "无"
 
 [node name="摆摊时长" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=807996250]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/摆摊时长" unique_id=1704504766]
 custom_minimum_size = Vector2(0, 70)
@@ -395,9 +379,9 @@ theme_override_font_sizes/font_size = 32
 text = "无"
 
 [node name="掌握配方" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=932270271]
+theme_type_variation = &"StatRow"
 custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xw5ed")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/掌握配方" unique_id=1512193699]
 custom_minimum_size = Vector2(0, 70)

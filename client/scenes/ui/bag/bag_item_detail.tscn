@@ -7,11 +7,9 @@
 [ext_resource type="Script" uid="uid://bmopqquagswcc" path="res://scripts/ui/common/item_description_view.gd" id="4_desc_view"]
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="5_close_btn"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y1mnv"]
-bg_color = Color(0.019607844, 0.019607844, 0.019607844, 0.37254903)
-
 [node name="BagItemDetail" type="PanelContainer" unique_id=390760406]
-custom_minimum_size = Vector2(200, 500)
+visible = false
+custom_minimum_size = Vector2(560, 500)
 offset_right = 540.0
 offset_bottom = 344.0
 script = ExtResource("1_detail")
@@ -114,9 +112,9 @@ fit_content = true
 scroll_active = false
 
 [node name="DescriptionPanel" type="PanelContainer" parent="PanelContainer/MarginContainer/ContentVBox" unique_id=798183545]
+theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(0, 264)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_y1mnv")
 
 [node name="DescriptionMargin" type="MarginContainer" parent="PanelContainer/MarginContainer/ContentVBox/DescriptionPanel" unique_id=951877787]
 layout_mode = 2
@@ -125,11 +123,14 @@ theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 
 [node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/MarginContainer/ContentVBox/DescriptionPanel/DescriptionMargin" unique_id=2113319446]
+horizontal_scroll_mode = 0
 layout_mode = 2
 
 [node name="DescriptionLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer/ContentVBox/DescriptionPanel/DescriptionMargin/ScrollContainer" unique_id=1196820403]
+autowrap_mode = 3
+size_flags_horizontal = 3
 unique_name_in_owner = true
-custom_minimum_size = Vector2(496, 258)
+custom_minimum_size = Vector2(0, 250)
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 21
 text = "点击物品或已装备槽位查看详情。"
@@ -139,12 +140,13 @@ script = ExtResource("4_desc_view")
 
 [node name="ActionRow" type="HBoxContainer" parent="PanelContainer/MarginContainer/ContentVBox" unique_id=503985020]
 layout_mode = 2
-theme_override_constants/separation = 110
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="PrimaryButton" parent="PanelContainer/MarginContainer/ContentVBox/ActionRow" unique_id=2055624888 instance=ExtResource("3_action_btn")]
+theme_type_variation = &"Primary"
+custom_minimum_size = Vector2(132, 68)
 unique_name_in_owner = true
-custom_maximum_size = Vector2(100, -1)
 layout_mode = 2
 button_label = "操作"
 
@@ -167,7 +169,7 @@ grow_vertical = 2
 button_label = "强化"
 
 [node name="SecondaryButton" parent="PanelContainer/MarginContainer/ContentVBox/ActionRow" unique_id=727556275 instance=ExtResource("3_action_btn")]
+custom_minimum_size = Vector2(132, 68)
 unique_name_in_owner = true
-custom_maximum_size = Vector2(100, -1)
 layout_mode = 2
 button_label = "更多"

@@ -1,9 +1,5 @@
 [gd_scene format=3 uid="uid://ujdkkth4qprt"]
 
-[ext_resource type="Texture2D" uid="uid://dnildif8vujac" path="res://asset/分类/ui/UI.png" id="1_hqwm8"]
-[ext_resource type="Theme" uid="uid://h41i8sydwpy4" path="res://scenes/ui/status_panels/player_status_panel_button.tres" id="2_mvs75"]
-[ext_resource type="Theme" uid="uid://dg8tynk7cvhkk" path="res://scenes/ui/status_panels/player_status_panel_button2.tres" id="3_e4pro"]
-[ext_resource type="Theme" uid="uid://c04j1ylcfpixo" path="res://scenes/ui/status_panels/player_status_panel_button3.tres" id="4_wnekc"]
 [ext_resource type="PackedScene" uid="uid://dmjs3qd3blec8" path="res://scenes/ui/status_panels/battle_attributes.tscn" id="5_wnekc"]
 [ext_resource type="PackedScene" uid="uid://6i381sk6jye4" path="res://scenes/ui/status_panels/status_esistance.tscn" id="6_bk641"]
 [ext_resource type="PackedScene" uid="uid://b87jrqm1hldu1" path="res://scenes/ui/status_panels/social_attribute.tscn" id="7_xw5ed"]
@@ -11,11 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://bbmrtwr0qog8c" path="res://scenes/ui/common/generic_loading_scene.tscn" id="9_loading"]
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="10_close_btn"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mvs75"]
-atlas = ExtResource("1_hqwm8")
-region = Rect2(387, 29, 176, 291)
-
 [node name="PlayerStatusPanel" type="CanvasLayer" unique_id=602936780]
+visible = false
 script = ExtResource("8_player")
 
 [node name="Control" type="Control" parent="." unique_id=209631995]
@@ -35,14 +28,13 @@ grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(352, 582)
 
-[node name="TextureRect" type="TextureRect" parent="Control" unique_id=1684407338]
+[node name="TextureRect" type="Panel" parent="Control" unique_id=1684407338]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = SubResource("AtlasTexture_mvs75")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=278836298]
 custom_minimum_size = Vector2(704, 1164)
@@ -73,7 +65,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="Control/VBoxContainer/MarginContainer/HBoxContainer" unique_id=1873705031]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78039217, 0.73333335, 0.6901961, 1)
+theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 theme_override_font_sizes/font_size = 36
 text = "人物信息"
 horizontal_alignment = 1
@@ -107,7 +99,6 @@ theme_override_constants/separation = 8
 [node name="Button" type="Button" parent="Control/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=280695537]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme = ExtResource("2_mvs75")
 theme_override_font_sizes/font_size = 32
 toggle_mode = true
 action_mode = 0
@@ -116,7 +107,6 @@ text = "战斗属性"
 [node name="Button2" type="Button" parent="Control/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=1675498571]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme = ExtResource("3_e4pro")
 theme_override_font_sizes/font_size = 32
 toggle_mode = true
 action_mode = 0
@@ -125,7 +115,6 @@ text = "状态抗性"
 [node name="Button3" type="Button" parent="Control/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=1585211468]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme = ExtResource("4_wnekc")
 theme_override_font_sizes/font_size = 32
 toggle_mode = true
 action_mode = 0
