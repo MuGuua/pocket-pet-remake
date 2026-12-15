@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://qnheckn0nsm0"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/common/combat_stats_grid.tscn" id="stats_grid"]
 [ext_resource type="Texture2D" uid="uid://8a4l7ldbfjj1" path="res://asset/分类/菜单表情/菜单图标2.png" id="1_da17f"]
 [ext_resource type="Texture2D" uid="uid://ck0w1rrdiqp8c" path="res://asset/分类/菜单表情/菜单图标1.png" id="2_urqiu"]
 
@@ -27,15 +26,45 @@ region = Rect2(198, 0, 18, 18)
 atlas = ExtResource("2_urqiu")
 region = Rect2(324, 0, 18, 18)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_j7xft"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhh1k"]
+atlas = SubResource("CompressedTexture2D_3swwj")
+region = Rect2(36, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o75ja"]
+atlas = ExtResource("2_urqiu")
+region = Rect2(90, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gkfp"]
+atlas = SubResource("CompressedTexture2D_3swwj")
+region = Rect2(540, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4nqc"]
+atlas = ExtResource("2_urqiu")
+region = Rect2(306, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oc05d"]
+atlas = SubResource("CompressedTexture2D_3swwj")
+region = Rect2(288, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w7jp2"]
+atlas = ExtResource("2_urqiu")
+region = Rect2(342, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8650u"]
+atlas = SubResource("CompressedTexture2D_3swwj")
+region = Rect2(666, 0, 18, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vbe5b"]
 atlas = ExtResource("2_urqiu")
 region = Rect2(702, 0, 18, 18)
 
-[sub_resource type="StyleBoxFlat" id="Fill_Hp"]
-bg_color = Color(0.98, 0.38, 0.39, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_ectxx"]
+atlas = ExtResource("2_urqiu")
+region = Rect2(666, 0, 18, 18)
 
-[sub_resource type="StyleBoxFlat" id="Fill_Spirit"]
-bg_color = Color(0.35, 0.74, 1, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7xft"]
+atlas = ExtResource("2_urqiu")
+region = Rect2(702, 0, 18, 18)
 
 [node name="PanelContainer" type="PanelContainer" unique_id=1736326926]
 theme_type_variation = &"Inset"
@@ -51,12 +80,12 @@ theme_override_constants/margin_top = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="基础属性" unique_id=1300073357]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="生命" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=2023753501]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 4
 
 [node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/生命" unique_id=117975534]
 custom_minimum_size = Vector2(40, 40)
@@ -67,18 +96,10 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/生命" unique_id=1486734293]
-custom_minimum_size = Vector2(90, 0)
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "生命："
-
-[node name="HpBar" type="ProgressBar" parent="基础属性/VBoxContainer/生命"]
-theme_override_styles/fill = SubResource("Fill_Hp")
-show_percentage = false
-size_flags_vertical = 4
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/生命" unique_id=398965311]
 theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
@@ -125,7 +146,7 @@ vertical_alignment = 1
 [node name="精力" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=488410313]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 4
 
 [node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/精力" unique_id=748806467]
 custom_minimum_size = Vector2(40, 40)
@@ -136,18 +157,10 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/精力" unique_id=1101620225]
-custom_minimum_size = Vector2(90, 0)
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "精力："
-
-[node name="SpiritBar" type="ProgressBar" parent="基础属性/VBoxContainer/精力"]
-theme_override_styles/fill = SubResource("Fill_Spirit")
-show_percentage = false
-size_flags_vertical = 4
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/精力" unique_id=1386314474]
 theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
@@ -260,12 +273,252 @@ theme_override_font_sizes/font_size = 26
 text = "120"
 vertical_alignment = 1
 
-[node name="Stats" parent="基础属性/VBoxContainer" instance=ExtResource("stats_grid")]
+[node name="攻击与防御" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=202676603]
+custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="攻击" type="HBoxContainer" parent="基础属性/VBoxContainer/攻击与防御" unique_id=177893121]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/攻击与防御/攻击" unique_id=1031355192]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_dhh1k")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/攻击与防御/攻击" unique_id=33024083]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "攻击："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/攻击与防御/攻击" unique_id=930220592]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "250000"
+vertical_alignment = 1
+
+[node name="防御" type="HBoxContainer" parent="基础属性/VBoxContainer/攻击与防御" unique_id=542101511]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/攻击与防御/防御" unique_id=2102694614]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_o75ja")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/攻击与防御/防御" unique_id=503688096]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "防御："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/攻击与防御/防御" unique_id=829769881]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "250000"
+vertical_alignment = 1
+
+[node name="速度与法力" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=2070551933]
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="速度" type="HBoxContainer" parent="基础属性/VBoxContainer/速度与法力" unique_id=297703300]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/速度与法力/速度" unique_id=1487401087]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_5gkfp")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/速度与法力/速度" unique_id=60115180]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "速度："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/速度与法力/速度" unique_id=398781989]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "30000"
+vertical_alignment = 1
+
+[node name="法力" type="HBoxContainer" parent="基础属性/VBoxContainer/速度与法力" unique_id=2031350838]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/速度与法力/法力" unique_id=1816819569]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_f4nqc")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/速度与法力/法力" unique_id=918566569]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "法力："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/速度与法力/法力" unique_id=840955593]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "50000"
+vertical_alignment = 1
+
+[node name="命中与闪避" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=424984331]
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="命中" type="HBoxContainer" parent="基础属性/VBoxContainer/命中与闪避" unique_id=463984153]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/命中与闪避/命中" unique_id=614813164]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_oc05d")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/命中与闪避/命中" unique_id=1490906996]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "命中："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/命中与闪避/命中" unique_id=1897878981]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "118"
+vertical_alignment = 1
+
+[node name="闪避" type="HBoxContainer" parent="基础属性/VBoxContainer/命中与闪避" unique_id=462813640]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/命中与闪避/闪避" unique_id=1030270791]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_w7jp2")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/命中与闪避/闪避" unique_id=1128134618]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "闪避："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/命中与闪避/闪避" unique_id=994915344]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "24"
+vertical_alignment = 1
+
+[node name="致命与爆伤" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=1092387867]
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="致命" type="HBoxContainer" parent="基础属性/VBoxContainer/致命与爆伤" unique_id=1724757890]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/致命与爆伤/致命" unique_id=768261429]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_8650u")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/致命" unique_id=1600758359]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "致命："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/致命" unique_id=258199681]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "150"
+vertical_alignment = 1
+
+[node name="爆伤" type="HBoxContainer" parent="基础属性/VBoxContainer/致命与爆伤" unique_id=257999757]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PanelContainer" type="PanelContainer" parent="基础属性/VBoxContainer/致命与爆伤/爆伤" unique_id=999078309]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/致命与爆伤/爆伤/PanelContainer" unique_id=149573977]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_vbe5b")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="TextureRect2" type="TextureRect" parent="基础属性/VBoxContainer/致命与爆伤/爆伤/PanelContainer" unique_id=1947266208]
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_ectxx")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/爆伤" unique_id=946981866]
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "爆伤："
+
+[node name="Label2" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/爆伤" unique_id=2050746263]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "2000%"
+vertical_alignment = 1
 
 [node name="里世界潜力" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=1138915739]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 4
 
 [node name="TextureRect" type="TextureRect" parent="基础属性/VBoxContainer/里世界潜力" unique_id=225049608]
 custom_minimum_size = Vector2(40, 40)
