@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | `menu_frame.tscn` | `menu_frame.gd` | 九宫格菜单边框装饰容器 |
 | `runtime_action_button.tscn` | `runtime_action_button.gd` | 带悬停/按下缩放反馈的通用按钮 |
-| `panel_close_button.tscn` | - | 通用 `55×55` 面板关闭按钮：普通/禁用使用半透明图，悬停/按下使用不透明图 |
+| `panel_close_button.tscn` | - | 通用像素关闭按钮，默认 40×40，各面板独立设置热区。悬停提亮、按下变暗、禁用降透明度 |
 | `bag_item_hover_name.tscn` | `bag_item_hover_name.gd` | 悬停物品名称浮层 |
 
 ## 纯脚本组件

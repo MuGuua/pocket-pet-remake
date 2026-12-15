@@ -1,8 +1,23 @@
 [gd_scene format=3 uid="uid://bsg5ckqad6i2w"]
 
+[ext_resource type="Texture2D" uid="uid://dwlbe463agc4v" path="res://resources/ui/panel_close.png" id="1_close"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_clear"]
+
 [node name="PanelCloseButton" type="Button" unique_id=1200169584]
-theme_type_variation = &"Close"
-theme_override_font_sizes/font_size = 31
-text = "×"
 custom_minimum_size = Vector2(40, 40)
 custom_maximum_size = Vector2(40, 40)
+texture_filter = 1
+accessibility_name = "关闭"
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_hover_color = Color(1.18, 1.18, 1.18, 1)
+theme_override_colors/icon_pressed_color = Color(0.76, 0.8, 0.9, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.5)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_clear")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_clear")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_clear")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_clear")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_clear")
+icon = ExtResource("1_close")
+icon_alignment = 1
+expand_icon = true
