@@ -60,7 +60,13 @@ ensure_admin_dependencies() {
 # start_backend 使用 nohup 把后端放到后台，日志写入独立文件，便于持续查看服务端输出。
 start_backend() {
   echo "[dev.sh] starting backend server"
-  nohup bash -lc "cd '$BACKEND_DIR' && go run ./server/cmd/game-server" >"$BACKEND_LOG" 2>&1 &
+  # 显式路径优先，本机私有配置只传给后端。没有本地文件时沿用项目默认配置。
+  local local_config="$HOME/.config/pocket-pet-remake/config.yaml"
+  local config_file="${PP_CONFIG_FILE:-}"
+  if [[ -z "$config_file" && -f "$local_config" ]]; then
+    config_file="$local_config"
+  fi
+  PP_CONFIG_FILE="$config_file" nohup bash -lc "cd '$BACKEND_DIR' && go run ./server/cmd/game-server" >"$BACKEND_LOG" 2>&1 &
   echo "[dev.sh] backend log: $BACKEND_LOG"
 }
 
