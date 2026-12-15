@@ -268,33 +268,46 @@ func _set_progress(path: NodePath, current: int, maximum: int) -> void:
 	bar.value = clampi(current, 0, int(bar.max_value))
 
 
+## 名称和形象取自同一玩家快照。未指定外观时沿用地图默认形象。
+func _refresh_identity(snapshot: Dictionary) -> void:
+	var skin_id: String = str(snapshot.get("skin_id", "")).strip_edges()
+	var skin: UnitSkin = CharacterSkinRegistry.get_unit_skin(skin_id) if not skin_id.is_empty() else null
+	if skin == null:
+		skin = CharacterSkinRegistry.get_unit_skin("初始形象男_001")
+	%Portrait.texture = skin.resolve_avatar_preview_texture() if skin != null else null
+	%HeroName.text = _snapshot_text(snapshot, ["name", "player_name"], "冒险者")
+	%HeroRank.text = "Lv.%s  ·  %s" % [
+		_snapshot_text(snapshot, ["level"], "0"),
+		_snapshot_text(snapshot, ["element", "element_type", "element_name"], "无")
+	]
+
+
 ## 刷新战斗属性分页，所有数值均来自服务端玩家快照。
 func _refresh_battle_attributes(player_snapshot: Dictionary) -> void:
+	_refresh_identity(player_snapshot)
 	_set_progress(^"PanelContainer/VBoxContainer/生命/HBoxContainer/HpBar", int(player_snapshot.get("hp", 0)), int(player_snapshot.get("hp_max", 0)))
 	_set_progress(^"PanelContainer/VBoxContainer/精力/HBoxContainer/VigorBar", int(player_snapshot.get("vigor", 0)), int(player_snapshot.get("vigor_max", 0)))
 	var capped: bool = int(player_snapshot.get("level", 0)) >= 100
 	var total: int = _resolve_level_exp_required(player_snapshot) if int(player_snapshot.get("exp_to_next", 0)) > 0 else 0
 	_set_progress(^"PanelContainer/VBoxContainer/经验/HBoxContainer/ExperienceBar", 1 if capped else int(player_snapshot.get("exp", 0)), 1 if capped else total)
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/概览/等级/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["level"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/生命/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["hp"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/生命/HBoxContainer/Label4", _snapshot_text(player_snapshot, ["hp_max"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/精力/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["vigor"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/精力/HBoxContainer/Label4", _snapshot_text(player_snapshot, ["vigor_max"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/概览/元素属性/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["element", "element_type", "element_name"], "无"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/经验/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["exp"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/经验/HBoxContainer/Label3", _build_exp_suffix(player_snapshot))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/飞升/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["fly", "fly_value", "ascension"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/飞升/HBoxContainer/Label3", _snapshot_percent_suffix(player_snapshot, ["fly_rate", "ascension_rate_pct"], "0%"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/转职/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["transfer", "transfer_value", "job_level"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/转职/HBoxContainer/Label3", _snapshot_text(player_snapshot, ["transfer_state", "job_state"], ""))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["atk", "attack"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer2/Label2", _snapshot_text(player_snapshot, ["def", "defense"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["spd", "speed"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer2/Label2", _snapshot_text(player_snapshot, ["mana", "mp"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["hit_pct", "hit"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer2/Label2", _snapshot_text(player_snapshot, ["dodge_pct", "dodge"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["crit_rate_pct", "crit"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer2/Label2", _snapshot_percent_text(player_snapshot, ["crit_dmg_pct", "crit_damage"], "0%"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/攻击/Stack/Label2", _snapshot_text(player_snapshot, ["atk", "attack"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/防御/Stack/Label2", _snapshot_text(player_snapshot, ["def", "defense"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/速度/Stack/Label2", _snapshot_text(player_snapshot, ["spd", "speed"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/法力/Stack/Label2", _snapshot_text(player_snapshot, ["mana", "mp"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/命中/Stack/Label2", _snapshot_text(player_snapshot, ["hit_pct", "hit"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/闪避/Stack/Label2", _snapshot_text(player_snapshot, ["dodge_pct", "dodge"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/致命/Stack/Label2", _snapshot_text(player_snapshot, ["crit_rate_pct", "crit"], "0"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/Stats/爆伤/Stack/Label2", _snapshot_percent_text(player_snapshot, ["crit_dmg_pct", "crit_damage"], "0%"))
 
 
 ## 刷新状态抗性分页，字段缺失时显示 0，避免继续展示旧假数据。

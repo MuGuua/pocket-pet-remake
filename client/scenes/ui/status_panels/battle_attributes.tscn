@@ -1,104 +1,27 @@
 [gd_scene format=3 uid="uid://dmjs3qd3blec8"]
 
+[ext_resource type="Texture2D" path="res://asset/分类/菜单表情/菜单图标1.png" id="menu_symbol"]
+[ext_resource type="PackedScene" path="res://scenes/ui/common/combat_stats_grid.tscn" id="stats_grid"]
 [ext_resource type="Texture2D" uid="uid://8a4l7ldbfjj1" path="res://asset/分类/菜单表情/菜单图标2.png" id="1_f6ayu"]
-[ext_resource type="Texture2D" uid="uid://ck0w1rrdiqp8c" path="res://asset/分类/菜单表情/菜单图标1.png" id="1_o7twh"]
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3swwj"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f6ayu"]
-atlas = SubResource("CompressedTexture2D_3swwj")
-region = Rect2(324, 0, 18, 18)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_62pgn"]
-atlas = SubResource("CompressedTexture2D_3swwj")
+atlas = ExtResource("menu_symbol")
 region = Rect2(360, 0, 18, 18)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_5jq56"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_x8vg5"]
-atlas = SubResource("CompressedTexture2D_5jq56")
+atlas = ExtResource("menu_symbol")
 region = Rect2(594, 0, 18, 18)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_i8ede"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_et72w"]
-atlas = SubResource("CompressedTexture2D_i8ede")
-region = Rect2(324, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hfpeq"]
-load_path = "res://.godot/imported/菜单图标2.png-229490cc21129c3f9a6834380b32910e.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_avgeb"]
-atlas = SubResource("CompressedTexture2D_hfpeq")
+atlas = ExtResource("1_f6ayu")
 region = Rect2(198, 0, 18, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xd24f"]
 atlas = ExtResource("1_f6ayu")
 region = Rect2(198, 0, 18, 18)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_iy1pm"]
-load_path = "res://.godot/imported/菜单图标2.png-229490cc21129c3f9a6834380b32910e.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_gc3wf"]
-atlas = SubResource("CompressedTexture2D_iy1pm")
+atlas = ExtResource("1_f6ayu")
 region = Rect2(198, 0, 18, 18)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3u3oy"]
-atlas = ExtResource("1_o7twh")
-region = Rect2(36, 0, 18, 18)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_j2m3n"]
-atlas = ExtResource("1_o7twh")
-region = Rect2(90, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_05i3b"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_74u10"]
-atlas = SubResource("CompressedTexture2D_05i3b")
-region = Rect2(540, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_1p28w"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jdfs7"]
-atlas = SubResource("CompressedTexture2D_1p28w")
-region = Rect2(306, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_x0ojg"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_c3mjb"]
-atlas = SubResource("CompressedTexture2D_x0ojg")
-region = Rect2(288, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_7xld4"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_w62oa"]
-atlas = SubResource("CompressedTexture2D_7xld4")
-region = Rect2(342, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_7dote"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5ll8x"]
-atlas = SubResource("CompressedTexture2D_7dote")
-region = Rect2(666, 0, 18, 18)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_87lvc"]
-load_path = "res://.godot/imported/菜单图标1.png-9ffe5a8faf29adfe463e1d3912e3ce87.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fe5g0"]
-atlas = SubResource("CompressedTexture2D_87lvc")
-region = Rect2(702, 0, 18, 18)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3swwj"]
-atlas = SubResource("CompressedTexture2D_87lvc")
-region = Rect2(666, 0, 18, 18)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Hp"]
 bg_color = Color(0.98, 0.38, 0.39, 1)
@@ -117,88 +40,12 @@ theme_override_constants/margin_right = 28
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1644860254]
 theme_type_variation = &"Inset"
-custom_minimum_size = Vector2(0, 930)
+custom_minimum_size = Vector2(0, 900)
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1665257771]
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 layout_mode = 2
-
-[node name="概览" type="HBoxContainer" parent="PanelContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="等级" type="PanelContainer" parent="PanelContainer/VBoxContainer/概览" unique_id=832253999]
-size_flags_horizontal = 3
-theme_type_variation = &"StatRow"
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/概览/等级" unique_id=446163635]
-theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/概览/等级/HBoxContainer" unique_id=1071269656]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/概览/等级/HBoxContainer/PanelContainer" unique_id=619420067]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_f6ayu")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/概览/等级/HBoxContainer" unique_id=932221243]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "等级："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/概览/等级/HBoxContainer" unique_id=205522830]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "0"
-vertical_alignment = 1
-
-[node name="元素属性" type="PanelContainer" parent="PanelContainer/VBoxContainer/概览" unique_id=373295253]
-size_flags_horizontal = 3
-theme_type_variation = &"StatRow"
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/概览/元素属性" unique_id=1984647627]
-theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/概览/元素属性/HBoxContainer" unique_id=219634938]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/概览/元素属性/HBoxContainer/PanelContainer" unique_id=321895413]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_et72w")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/概览/元素属性/HBoxContainer" unique_id=179328365]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "元素属性："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/概览/元素属性/HBoxContainer" unique_id=801427692]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "风"
-vertical_alignment = 1
 
 [node name="当前状态" type="Label" parent="PanelContainer/VBoxContainer"]
 layout_mode = 2
@@ -212,7 +59,7 @@ layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/生命" unique_id=1097938044]
 theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/生命/HBoxContainer" unique_id=797869745]
@@ -266,7 +113,7 @@ layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/精力" unique_id=74320962]
 theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/精力/HBoxContainer" unique_id=759620049]
@@ -322,7 +169,7 @@ layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/经验" unique_id=894313624]
 theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/经验/HBoxContainer" unique_id=271158625]
@@ -372,288 +219,9 @@ theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(1, 0.8549, 0.4392, 1)
 text = "  战斗数值"
 
-[node name="攻击和防御" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1440298218]
-theme_type_variation = &"StatRow"
+[node name="Stats" parent="PanelContainer/VBoxContainer" instance=ExtResource("stats_grid")]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/攻击和防御" unique_id=1339563613]
-theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer" unique_id=1159547321]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer" unique_id=1396165723]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer/PanelContainer" unique_id=1585628022]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_3u3oy")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer" unique_id=1393169010]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "攻击："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer" unique_id=1664097752]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "20000"
-vertical_alignment = 1
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer" unique_id=1405804614]
-custom_minimum_size = Vector2(310, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer2" unique_id=248566227]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer2/PanelContainer" unique_id=1811170586]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_j2m3n")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer2" unique_id=223948164]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "防御："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/攻击和防御/HBoxContainer/HBoxContainer2" unique_id=1607273093]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "50000"
-vertical_alignment = 1
-
-[node name="速度和法力" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=341620021]
-theme_type_variation = &"StatRow"
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/速度和法力" unique_id=1613886842]
-theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer" unique_id=523221376]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer" unique_id=1153650150]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer/PanelContainer" unique_id=2067825385]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_74u10")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer" unique_id=2131941705]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "速度："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer" unique_id=1366650428]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "100000"
-vertical_alignment = 1
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer" unique_id=1225349088]
-custom_minimum_size = Vector2(310, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer2" unique_id=1490962755]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer2/PanelContainer" unique_id=998043470]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_jdfs7")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer2" unique_id=804700874]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "法力："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/速度和法力/HBoxContainer/HBoxContainer2" unique_id=1153775472]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "50000"
-vertical_alignment = 1
-
-[node name="命中和闪避" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1033469030]
-theme_type_variation = &"StatRow"
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/命中和闪避" unique_id=196053399]
-theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer" unique_id=7011024]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer" unique_id=491606779]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer/PanelContainer" unique_id=376045902]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_c3mjb")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer" unique_id=937290953]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "命中："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer" unique_id=859178460]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "200"
-vertical_alignment = 1
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer" unique_id=1615227418]
-custom_minimum_size = Vector2(310, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer2" unique_id=1017181935]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer2/PanelContainer" unique_id=988262715]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_w62oa")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer2" unique_id=219336755]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "闪避："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/命中和闪避/HBoxContainer/HBoxContainer2" unique_id=1876204933]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "200"
-vertical_alignment = 1
-
-[node name="致命和爆伤" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1629352109]
-theme_type_variation = &"StatRow"
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/致命和爆伤" unique_id=1740715715]
-theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer" unique_id=170804861]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer" unique_id=587359124]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer/PanelContainer" unique_id=1558264911]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_5ll8x")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer" unique_id=1804060034]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "致命："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer" unique_id=1453347712]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "150"
-vertical_alignment = 1
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer" unique_id=855385110]
-custom_minimum_size = Vector2(310, 0)
-layout_mode = 2
-
-[node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer2" unique_id=2113879436]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = -14
-theme_override_constants/margin_bottom = 12
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer2/PanelContainer" unique_id=1210204950]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_fe5g0")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="TextureRect2" type="TextureRect" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer2/PanelContainer" unique_id=2085689943]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-texture = SubResource("AtlasTexture_3swwj")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer2" unique_id=864476355]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "爆伤："
-
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/致命和爆伤/HBoxContainer/HBoxContainer2" unique_id=54539691]
-theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "2000%"
-vertical_alignment = 1
 [node name="成长进度" type="Label" parent="PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
@@ -666,7 +234,7 @@ layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/飞升" unique_id=348353964]
 theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/飞升/HBoxContainer" unique_id=894440622]
@@ -708,7 +276,7 @@ layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/转职" unique_id=954327758]
 theme_override_constants/separation = 9
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/转职/HBoxContainer" unique_id=675619791]

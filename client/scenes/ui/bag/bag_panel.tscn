@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cu0ft75vcv34o"]
 
+[ext_resource type="Texture2D" path="res://asset/分类/菜单表情/菜单图标2.png" id="panel_symbols"]
+[ext_resource type="Texture2D" path="res://asset/分类/Free - Raven Fantasy Icons/Free - Raven Fantasy Icons/Full Spritesheet/16x16.png" id="pixel_icons"]
 [ext_resource type="Script" uid="uid://56pm2rr06oda" path="res://scripts/ui/bag/bag_panel.gd" id="1_bagpanel"]
 [ext_resource type="PackedScene" uid="uid://c1shba0bn0k1a" path="res://scenes/ui/bag/equipment_slot_1.tscn" id="2_42kmg"]
 [ext_resource type="PackedScene" uid="uid://cy7ymccdw2m71" path="res://scenes/ui/slot.tscn" id="3_jctgi"]
@@ -70,6 +72,22 @@ texture = SubResource("AtlasTexture_t0ybr")
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_krklo"]
 
+[sub_resource type="AtlasTexture" id="icon_0_0"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="icon_1_0"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="icon_8_7"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(128, 112, 16, 16)
+
+[sub_resource type="AtlasTexture" id="TitleIcon"]
+atlas = ExtResource("panel_symbols")
+region = Rect2(126, 0, 18, 18)
+
 [node name="BagPanel" type="CanvasLayer" unique_id=1561311213]
 visible = false
 script = ExtResource("1_bagpanel")
@@ -100,27 +118,36 @@ theme_override_constants/separation = 12
 layout_mode = 2
 
 [node name="Title" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer" unique_id=2118373361]
-custom_minimum_size = Vector2(0, 84)
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_left = 24
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 theme_override_constants/margin_top = 6
 
 [node name="HBoxContainer" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/Title" unique_id=1435007309]
+theme_override_constants/separation = 16
 layout_mode = 2
 
-[node name="Control" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=953632958]
-custom_minimum_size = Vector2(270, 0)
+[node name="TitleIcon" type="TextureRect" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer"]
+size_flags_vertical = 4
+custom_minimum_size = Vector2(54, 54)
+texture_filter = 1
+stretch_mode = 5
+expand_mode = 1
+texture = SubResource("TitleIcon")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=1723382992]
 layout_mode = 2
 theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 38
 text = "物品行囊"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Control2" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=1097588684]
-custom_minimum_size = Vector2(192, 0)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 
 [node name="Button" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=328209826 instance=ExtResource("6_close_button")]
@@ -317,6 +344,11 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="Button" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=515503451]
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 31
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_0_0")
 theme_override_font_sizes/font_size = 25
 text = "全部"
 custom_minimum_size = Vector2(116, 72)
@@ -324,6 +356,11 @@ layout_mode = 2
 toggle_mode = true
 
 [node name="Button2" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=369476637]
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 31
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_1_0")
 theme_override_font_sizes/font_size = 25
 text = "装备"
 custom_minimum_size = Vector2(116, 72)
@@ -331,6 +368,11 @@ layout_mode = 2
 toggle_mode = true
 
 [node name="Button3" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=1623494195]
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 31
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_8_7")
 theme_override_font_sizes/font_size = 25
 text = "道具"
 custom_minimum_size = Vector2(116, 72)

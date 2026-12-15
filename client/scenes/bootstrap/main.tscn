@@ -20,8 +20,8 @@ atlas = ExtResource("hud_2")
 region = Rect2(126, 0, 18, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_SettingsButton"]
-atlas = ExtResource("hud_2")
-region = Rect2(72, 0, 18, 18)
+atlas = ExtResource("hud_1")
+region = Rect2(882, 0, 18, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_TaskButton"]
 atlas = ExtResource("hud_2")
@@ -125,7 +125,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="BagButton" type="Button" parent="UiLayer/HudRoot"]
-theme_override_constants/icon_max_width = 46
+theme_override_constants/icon_max_width = 52
 texture_filter = 1
 expand_icon = true
 icon_alignment = 1
@@ -149,7 +149,7 @@ theme_override_font_sizes/font_size = 24
 text = "背包"
 
 [node name="SettingsButton" type="Button" parent="UiLayer/HudRoot"]
-theme_override_constants/icon_max_width = 46
+theme_override_constants/icon_max_width = 52
 texture_filter = 1
 expand_icon = true
 icon_alignment = 1
@@ -173,7 +173,7 @@ theme_override_font_sizes/font_size = 24
 text = "设置"
 
 [node name="TaskButton" type="Button" parent="UiLayer/HudRoot"]
-theme_override_constants/icon_max_width = 46
+theme_override_constants/icon_max_width = 52
 texture_filter = 1
 expand_icon = true
 icon_alignment = 1
@@ -197,7 +197,7 @@ theme_override_font_sizes/font_size = 24
 text = "任务"
 
 [node name="AutoEncounterButton" type="Button" parent="UiLayer/HudRoot"]
-theme_override_constants/icon_max_width = 46
+theme_override_constants/icon_max_width = 52
 texture_filter = 1
 expand_icon = true
 icon_alignment = 1
@@ -244,7 +244,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="MapButton" type="Button" parent="UiLayer/HudRoot"]
-theme_override_constants/icon_max_width = 46
+theme_override_constants/icon_max_width = 52
 texture_filter = 1
 expand_icon = true
 icon_alignment = 1

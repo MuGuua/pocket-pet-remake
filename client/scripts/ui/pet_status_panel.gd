@@ -545,20 +545,29 @@ func _refresh_basic_attributes(pet: Dictionary) -> void:
     var dodge_pct: int = _snapshot_int(pet, ["dodge_pct", "dodge"], 0)
     var crit_rate_pct: int = _snapshot_int(pet, ["crit_rate_pct", "crit"], 0)
     var crit_dmg_pct: int = _snapshot_int(pet, ["crit_dmg_pct", "crit_damage"], 0)
+    # 进度条与数字使用相同的快照字段，空队伍时不显示进度。
+    var hp_bar: ProgressBar = _basic_panel.get_node("基础属性/VBoxContainer/生命/HpBar") as ProgressBar
+    var spirit_bar: ProgressBar = _basic_panel.get_node("基础属性/VBoxContainer/精力/SpiritBar") as ProgressBar
+    hp_bar.visible = hp_max > 0
+    hp_bar.max_value = maxi(1, hp_max)
+    hp_bar.value = hp
+    spirit_bar.visible = spirit_max > 0
+    spirit_bar.max_value = maxi(1, spirit_max)
+    spirit_bar.value = spirit
     _set_row_value("基础属性/VBoxContainer/生命", UiFormat.value_to_text(hp), UiFormat.value_to_text(hp_max))
     _set_row_value("基础属性/VBoxContainer/元素属性", UiFormat.normalize_text(str(pet.get("element", pet.get("element_type", "")))))
     _set_row_value("基础属性/VBoxContainer/精力", UiFormat.value_to_text(spirit), UiFormat.value_to_text(spirit_max))
     _set_row_value("基础属性/VBoxContainer/经验", UiFormat.value_to_text(int(pet.get("exp", 0))))
     _set_row_value("基础属性/VBoxContainer/修炼与守护等级/修炼", UiFormat.value_to_text(int(pet.get("practice_level", 0))))
     _set_row_value("基础属性/VBoxContainer/修炼与守护等级/守护等级", UiFormat.value_to_text(int(pet.get("guard_level", 0))))
-    _set_row_value("基础属性/VBoxContainer/攻击与防御/攻击", UiFormat.value_to_text(int(pet.get("atk", 0))))
-    _set_row_value("基础属性/VBoxContainer/攻击与防御/防御", UiFormat.value_to_text(int(pet.get("def", 0))))
-    _set_row_value("基础属性/VBoxContainer/速度与法力/速度", UiFormat.value_to_text(int(pet.get("spd", 0))))
-    _set_row_value("基础属性/VBoxContainer/速度与法力/法力", UiFormat.value_to_text(mana))
-    _set_row_value("基础属性/VBoxContainer/命中与闪避/命中", UiFormat.value_to_text(hit_pct))
-    _set_row_value("基础属性/VBoxContainer/命中与闪避/闪避", UiFormat.value_to_text(dodge_pct))
-    _set_row_value("基础属性/VBoxContainer/致命与爆伤/致命", UiFormat.value_to_text(crit_rate_pct))
-    _set_row_value("基础属性/VBoxContainer/致命与爆伤/爆伤", "%s%%" % UiFormat.value_to_text(crit_dmg_pct))
+    _set_row_value("基础属性/VBoxContainer/Stats/攻击/Stack", UiFormat.value_to_text(int(pet.get("atk", 0))))
+    _set_row_value("基础属性/VBoxContainer/Stats/防御/Stack", UiFormat.value_to_text(int(pet.get("def", 0))))
+    _set_row_value("基础属性/VBoxContainer/Stats/速度/Stack", UiFormat.value_to_text(int(pet.get("spd", 0))))
+    _set_row_value("基础属性/VBoxContainer/Stats/法力/Stack", UiFormat.value_to_text(mana))
+    _set_row_value("基础属性/VBoxContainer/Stats/命中/Stack", UiFormat.value_to_text(hit_pct))
+    _set_row_value("基础属性/VBoxContainer/Stats/闪避/Stack", UiFormat.value_to_text(dodge_pct))
+    _set_row_value("基础属性/VBoxContainer/Stats/致命/Stack", UiFormat.value_to_text(crit_rate_pct))
+    _set_row_value("基础属性/VBoxContainer/Stats/爆伤/Stack", "%s%%" % UiFormat.value_to_text(crit_dmg_pct))
     _set_row_value("基础属性/VBoxContainer/里世界潜力", UiFormat.value_to_text(int(pet.get("potential", 0))))
 
 

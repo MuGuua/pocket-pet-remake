@@ -1,10 +1,19 @@
 [gd_scene format=3 uid="uid://ddcvakp2gvdxr"]
 
+[ext_resource type="Texture2D" path="res://asset/分类/Free - Raven Fantasy Icons/Free - Raven Fantasy Icons/Full Spritesheet/16x16.png" id="pixel_icons"]
 [ext_resource type="Script" uid="uid://b2wjw7r065n80" path="res://scripts/ui/bag/bag_item_detail.gd" id="1_detail"]
 [ext_resource type="PackedScene" uid="uid://bryjwvh0cp7mp" path="res://scenes/ui/common/runtime_action_button.tscn" id="3_action_btn"]
 [ext_resource type="StyleBox" uid="uid://cas61vsp4shl2" path="res://dialogue/原版样式.tres" id="4_6eg6q"]
 [ext_resource type="Script" uid="uid://bmopqquagswcc" path="res://scripts/ui/common/item_description_view.gd" id="4_desc_view"]
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="5_close_btn"]
+
+[sub_resource type="AtlasTexture" id="icon_8_10"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(128, 160, 16, 16)
+
+[sub_resource type="AtlasTexture" id="icon_7_0"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(96, 0, 16, 16)
 
 [node name="BagItemDetail" type="PanelContainer" unique_id=390760406]
 visible = false
@@ -176,6 +185,11 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="EnhanceButton" parent="PanelContainer/MarginContainer/ContentVBox/ActionRow/EnhanceSlot" unique_id=772548332 instance=ExtResource("3_action_btn")]
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 32
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_8_10")
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -188,6 +202,11 @@ grow_vertical = 2
 button_label = "强化"
 
 [node name="SecondaryButton" parent="PanelContainer/MarginContainer/ContentVBox/ActionRow" unique_id=727556275 instance=ExtResource("3_action_btn")]
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 32
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_7_0")
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 80)
 unique_name_in_owner = true

@@ -67,58 +67,6 @@ border_width_bottom = 3
 border_color = Color(1.0, 0.8549, 0.4392, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0.2196, 0.3098, 0.4627, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.0627, 0.1059, 0.1922, 1)
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0.2784, 0.3961, 0.5686, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.4588, 0.6, 0.7686, 1)
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(1.0, 0.8235, 0.3765, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.6235, 0.349, 0.1647, 1)
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_down"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0.9412, 0.6784, 0.2667, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.6, 0.3333, 0.1451, 1)
-anti_aliasing = false
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_muted"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -223,6 +171,86 @@ border_width_bottom = 1
 border_color = Color(0.2863, 0.5569, 0.3451, 1)
 anti_aliasing = false
 
+[sub_resource type="Gradient" id="Gradient_normal"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.0625, 0.15625, 0.52, 0.83, 0.94)
+colors = PackedColorArray(0.0471, 0.0863, 0.1725, 1, 0.4157, 0.5216, 0.6824, 1, 0.2314, 0.3255, 0.4902, 1, 0.2078, 0.2941, 0.4549, 1, 0.1412, 0.2157, 0.3451, 1, 0.0431, 0.0902, 0.1804, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_normal"]
+gradient = SubResource("Gradient_normal")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="Bevel_normal"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = SubResource("Texture_normal")
+texture_margin_top = 10.0
+texture_margin_bottom = 11.0
+
+[sub_resource type="Gradient" id="Gradient_hover"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.0625, 0.15625, 0.52, 0.83, 0.94)
+colors = PackedColorArray(0.0824, 0.1412, 0.2588, 1, 0.6118, 0.7686, 0.9137, 1, 0.3255, 0.4353, 0.6235, 1, 0.2745, 0.3843, 0.5647, 1, 0.1882, 0.2667, 0.4039, 1, 0.051, 0.1059, 0.2275, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_hover"]
+gradient = SubResource("Gradient_hover")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="Bevel_hover"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = SubResource("Texture_hover")
+texture_margin_top = 10.0
+texture_margin_bottom = 11.0
+
+[sub_resource type="Gradient" id="Gradient_gold"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.0625, 0.15625, 0.52, 0.83, 0.94)
+colors = PackedColorArray(0.1098, 0.1255, 0.2, 1, 1.0, 0.9412, 0.6314, 1, 1.0, 0.8471, 0.4, 1, 1.0, 0.7961, 0.3176, 1, 0.851, 0.5412, 0.2235, 1, 0.0902, 0.102, 0.1922, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_gold"]
+gradient = SubResource("Gradient_gold")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="Bevel_gold"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = SubResource("Texture_gold")
+texture_margin_top = 10.0
+texture_margin_bottom = 11.0
+
+[sub_resource type="Gradient" id="Gradient_down"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.0625, 0.15625, 0.52, 0.83, 0.94)
+colors = PackedColorArray(0.0863, 0.0941, 0.1922, 1, 0.7098, 0.4471, 0.1569, 1, 0.9608, 0.6824, 0.2235, 1, 1.0, 0.7608, 0.2902, 1, 1.0, 0.8314, 0.4039, 1, 0.0902, 0.102, 0.1922, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_down"]
+gradient = SubResource("Gradient_down")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="Bevel_down"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = SubResource("Texture_down")
+texture_margin_top = 10.0
+texture_margin_bottom = 11.0
+
 [resource]
 default_font = ExtResource("1_default_font")
 default_font_size = 14
@@ -241,20 +269,20 @@ LineEdit/styles/focus = SubResource("StyleBoxFlat_focus")
 LineEdit/colors/font_color = Color(1.0, 0.9765, 0.8941, 1)
 LineEdit/colors/font_placeholder_color = Color(0.6627, 0.7412, 0.8431, 1)
 LineEdit/colors/caret_color = Color(1.0, 0.8549, 0.4392, 1)
-Button/styles/normal = SubResource("StyleBoxFlat_normal")
-Button/styles/hover = SubResource("StyleBoxFlat_hover")
-Button/styles/pressed = SubResource("StyleBoxFlat_gold")
-Button/styles/hover_pressed = SubResource("StyleBoxFlat_gold")
+Button/styles/normal = SubResource("Bevel_normal")
+Button/styles/hover = SubResource("Bevel_hover")
+Button/styles/pressed = SubResource("Bevel_gold")
+Button/styles/hover_pressed = SubResource("Bevel_gold")
 Button/styles/disabled = SubResource("StyleBoxFlat_muted")
 Button/colors/font_color = Color(1.0, 0.9765, 0.8941, 1)
 Button/colors/font_hover_color = Color(1.0, 0.9569, 0.749, 1)
 Button/colors/font_pressed_color = Color(0.1608, 0.1412, 0.2314, 1)
 Button/colors/font_hover_pressed_color = Color(0.1608, 0.1412, 0.2314, 1)
 Button/colors/font_disabled_color = Color(0.5882, 0.6667, 0.7725, 1)
-OptionButton/styles/normal = SubResource("StyleBoxFlat_normal")
-OptionButton/styles/hover = SubResource("StyleBoxFlat_hover")
-OptionButton/styles/pressed = SubResource("StyleBoxFlat_gold")
-OptionButton/styles/hover_pressed = SubResource("StyleBoxFlat_gold")
+OptionButton/styles/normal = SubResource("Bevel_normal")
+OptionButton/styles/hover = SubResource("Bevel_hover")
+OptionButton/styles/pressed = SubResource("Bevel_gold")
+OptionButton/styles/hover_pressed = SubResource("Bevel_gold")
 OptionButton/styles/disabled = SubResource("StyleBoxFlat_muted")
 OptionButton/colors/font_color = Color(1.0, 0.9765, 0.8941, 1)
 OptionButton/colors/font_hover_color = Color(1.0, 0.9569, 0.749, 1)
@@ -262,10 +290,10 @@ OptionButton/colors/font_pressed_color = Color(0.1608, 0.1412, 0.2314, 1)
 OptionButton/colors/font_hover_pressed_color = Color(0.1608, 0.1412, 0.2314, 1)
 OptionButton/colors/font_disabled_color = Color(0.5882, 0.6667, 0.7725, 1)
 Primary/base_type = &"Button"
-Primary/styles/normal = SubResource("StyleBoxFlat_gold")
-Primary/styles/hover = SubResource("StyleBoxFlat_gold")
-Primary/styles/pressed = SubResource("StyleBoxFlat_down")
-Primary/styles/hover_pressed = SubResource("StyleBoxFlat_down")
+Primary/styles/normal = SubResource("Bevel_gold")
+Primary/styles/hover = SubResource("Bevel_gold")
+Primary/styles/pressed = SubResource("Bevel_down")
+Primary/styles/hover_pressed = SubResource("Bevel_down")
 Primary/colors/font_color = Color(0.1608, 0.1412, 0.2314, 1)
 Primary/colors/font_hover_color = Color(0.3216, 0.2, 0.0784, 1)
 Close/base_type = &"Button"
@@ -277,7 +305,7 @@ Close/colors/font_pressed_color = Color(1.0, 1.0, 1.0, 1)
 Close/colors/font_hover_pressed_color = Color(1.0, 1.0, 1.0, 1)
 InventorySlot/base_type = &"Button"
 InventorySlot/styles/normal = SubResource("StyleBoxFlat_filled")
-InventorySlot/styles/hover = SubResource("StyleBoxFlat_hover")
+InventorySlot/styles/hover = SubResource("Bevel_hover")
 InventorySlot/styles/pressed = SubResource("StyleBoxFlat_selected")
 InventorySlot/styles/hover_pressed = SubResource("StyleBoxFlat_selected")
 InventorySlot/styles/disabled = SubResource("StyleBoxFlat_slot")

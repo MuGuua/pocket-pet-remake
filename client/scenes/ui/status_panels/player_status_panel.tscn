@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://ujdkkth4qprt"]
 
+[ext_resource type="Texture2D" path="res://asset/分类/Free - Raven Fantasy Icons/Free - Raven Fantasy Icons/Full Spritesheet/16x16.png" id="pixel_icons"]
+[ext_resource type="PackedScene" path="res://scenes/ui/common/adventure_banner.tscn" id="header"]
 [ext_resource type="PackedScene" uid="uid://dmjs3qd3blec8" path="res://scenes/ui/status_panels/battle_attributes.tscn" id="5_wnekc"]
 [ext_resource type="PackedScene" uid="uid://6i381sk6jye4" path="res://scenes/ui/status_panels/status_esistance.tscn" id="6_bk641"]
 [ext_resource type="PackedScene" uid="uid://b87jrqm1hldu1" path="res://scenes/ui/status_panels/social_attribute.tscn" id="7_xw5ed"]
@@ -7,12 +9,24 @@
 [ext_resource type="PackedScene" uid="uid://bbmrtwr0qog8c" path="res://scenes/ui/common/generic_loading_scene.tscn" id="9_loading"]
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="10_close_btn"]
 
+[sub_resource type="AtlasTexture" id="icon_3_0"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="icon_1_0"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="icon_4_0"]
+atlas = ExtResource("pixel_icons")
+region = Rect2(64, 0, 16, 16)
+
 [node name="PlayerStatusPanel" type="CanvasLayer" unique_id=602936780]
 visible = false
 script = ExtResource("8_player")
 
 [node name="Control" type="Control" parent="." unique_id=209631995]
-custom_minimum_size = Vector2(704, 1164)
+custom_minimum_size = Vector2(740, 1400)
 propagate_maximum_size = true
 layout_mode = 3
 anchors_preset = 8
@@ -20,13 +34,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -352.0
-offset_top = -582.0
-offset_right = 352.0
-offset_bottom = 582.0
+offset_left = -370.0
+offset_top = -700.0
+offset_right = 370.0
+offset_bottom = 700.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset = Vector2(352, 582)
+pivot_offset = Vector2(370, 700)
 
 [node name="TextureRect" type="Panel" parent="Control" unique_id=1684407338]
 layout_mode = 1
@@ -36,23 +50,76 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="Sky" parent="Control" instance=ExtResource("header")]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 734.0
+offset_bottom = 390.0
+
+[node name="Portrait" type="TextureRect" parent="Control"]
+unique_name_in_owner = true
+mouse_filter = 2
+stretch_mode = 5
+expand_mode = 1
+texture_filter = 1
+layout_mode = 0
+offset_left = 236.0
+offset_top = 73.0
+offset_right = 504.0
+offset_bottom = 304.0
+
+[node name="HeroName" type="Label" parent="Control"]
+theme_override_colors/font_outline_color = Color(0.05, 0.09, 0.18, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 3
+theme_override_colors/font_shadow_color = Color(0.03, 0.06, 0.14, 1)
+theme_override_colors/font_color = Color(1, 0.99, 0.91, 1)
+theme_override_font_sizes/font_size = 48
+clip_text = true
+text_overrun_behavior = 3
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 26.0
+offset_top = 285.0
+offset_right = 448.0
+offset_bottom = 357.0
+
+[node name="HeroRank" type="Label" parent="Control"]
+theme_override_colors/font_outline_color = Color(0.05, 0.09, 0.18, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 3
+theme_override_colors/font_shadow_color = Color(0.03, 0.06, 0.14, 1)
+theme_override_colors/font_color = Color(1, 0.99, 0.91, 1)
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 467.0
+offset_top = 300.0
+offset_right = 710.0
+offset_bottom = 360.0
+
 [node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=278836298]
-custom_minimum_size = Vector2(704, 1164)
+custom_minimum_size = Vector2(740, 1400)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -352.0
-offset_top = -582.0
-offset_right = 352.0
-offset_bottom = 582.0
+offset_left = -370.0
+offset_top = -700.0
+offset_right = 370.0
+offset_bottom = 700.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="Control/VBoxContainer" unique_id=1650552674]
-custom_minimum_size = Vector2(0, 100)
+theme_override_constants/margin_bottom = 274
+custom_minimum_size = Vector2(0, 373)
 layout_mode = 2
 theme_override_constants/margin_top = 6
 
@@ -60,22 +127,29 @@ theme_override_constants/margin_top = 6
 layout_mode = 2
 
 [node name="Control" type="Control" parent="Control/VBoxContainer/MarginContainer/HBoxContainer" unique_id=1149278054]
-custom_minimum_size = Vector2(276, 0)
+custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Control/VBoxContainer/MarginContainer/HBoxContainer" unique_id=1873705031]
+theme_override_colors/font_outline_color = Color(0.05, 0.09, 0.18, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 3
+theme_override_colors/font_shadow_color = Color(0.03, 0.06, 0.14, 1)
 layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
+theme_override_colors/font_color = Color(1, 0.99, 0.91, 1)
 theme_override_font_sizes/font_size = 36
 text = "人物信息"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Control2" type="Control" parent="Control/VBoxContainer/MarginContainer/HBoxContainer" unique_id=1989058184]
-custom_minimum_size = Vector2(187, 0)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="Control/VBoxContainer/MarginContainer/HBoxContainer" unique_id=1556444584]
+theme_override_constants/margin_right = 21
 layout_mode = 2
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_bottom = 12
@@ -97,25 +171,40 @@ size_flags_horizontal = 4
 theme_override_constants/separation = 8
 
 [node name="Button" type="Button" parent="Control/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=280695537]
-custom_minimum_size = Vector2(200, 0)
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 34
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_3_0")
+custom_minimum_size = Vector2(218, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 27
 toggle_mode = true
 action_mode = 0
 text = "战斗属性"
 
 [node name="Button2" type="Button" parent="Control/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=1675498571]
-custom_minimum_size = Vector2(200, 0)
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 34
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_1_0")
+custom_minimum_size = Vector2(218, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 27
 toggle_mode = true
 action_mode = 0
 text = "状态抗性"
 
 [node name="Button3" type="Button" parent="Control/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=1585211468]
-custom_minimum_size = Vector2(200, 0)
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 34
+expand_icon = true
+texture_filter = 1
+icon = SubResource("icon_4_0")
+custom_minimum_size = Vector2(218, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 27
 toggle_mode = true
 action_mode = 0
 text = "社会属性"

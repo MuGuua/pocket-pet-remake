@@ -1,9 +1,14 @@
 [gd_scene format=3 uid="uid://dgkmo4spou5ct"]
 
+[ext_resource type="Texture2D" path="res://asset/分类/Free - Raven Fantasy Icons/Free - Raven Fantasy Icons/Full Spritesheet/16x16.png" id="panel_symbols"]
 [ext_resource type="Script" uid="uid://be26x55a4k0nf" path="res://scripts/ui/npc_shop_panel.gd" id="1_script"]
 [ext_resource type="StyleBox" uid="uid://cas61vsp4shl2" path="res://dialogue/原版样式.tres" id="2_style"]
 [ext_resource type="PackedScene" uid="uid://bryjwvh0cp7mp" path="res://scenes/ui/common/runtime_action_button.tscn" id="3_wv165"]
 [ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="4_close_btn"]
+
+[sub_resource type="AtlasTexture" id="TitleIcon"]
+atlas = ExtResource("panel_symbols")
+region = Rect2(80, 0, 16, 16)
 
 [node name="NPCShopPanel" type="CanvasLayer" unique_id=365153277]
 visible = false
@@ -32,10 +37,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -336.0
-offset_top = -540.0
-offset_right = 336.0
-offset_bottom = 540.0
+offset_left = -354.0
+offset_top = -605.0
+offset_right = 354.0
+offset_bottom = 605.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("2_style")
@@ -47,6 +52,15 @@ theme_override_constants/separation = 18
 [node name="HeaderRow" type="HBoxContainer" parent="Root/Panel/Layout" unique_id=1368533424]
 layout_mode = 2
 
+[node name="TitleIcon" type="TextureRect" parent="Root/Panel/Layout/HeaderRow"]
+size_flags_vertical = 4
+custom_minimum_size = Vector2(54, 54)
+texture_filter = 1
+stretch_mode = 5
+expand_mode = 1
+texture = SubResource("TitleIcon")
+layout_mode = 2
+
 [node name="TitleLabel" type="Label" parent="Root/Panel/Layout/HeaderRow" unique_id=1368533425]
 theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 autowrap_mode = 3
@@ -54,7 +68,7 @@ theme_override_font_sizes/font_size = 34
 layout_mode = 2
 size_flags_horizontal = 3
 text = "商店"
-horizontal_alignment = 1
+horizontal_alignment = 0
 
 [node name="TopCloseButton" parent="Root/Panel/Layout/HeaderRow" instance=ExtResource("4_close_btn")]
 custom_maximum_size = Vector2(64, 64)
@@ -71,7 +85,7 @@ text = "持有货币：0"
 [node name="GoodsTemplate" type="Button" parent="Root/Panel/Layout"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 112)
+custom_minimum_size = Vector2(0, 118)
 layout_mode = 2
 texture_filter = 1
 
@@ -117,7 +131,7 @@ horizontal_scroll_mode = 0
 [node name="GoodsContainer" type="VBoxContainer" parent="Root/Panel/Layout/GoodsScroll" unique_id=186687862]
 size_flags_horizontal = 3
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="StatusLabel" type="Label" parent="Root/Panel/Layout" unique_id=1593304376]
 theme_override_font_sizes/font_size = 25
@@ -128,5 +142,5 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(220, 72)
 button_label = "关闭"
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
 size_flags_vertical = 4
