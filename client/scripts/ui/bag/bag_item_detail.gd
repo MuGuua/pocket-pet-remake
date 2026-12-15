@@ -21,6 +21,10 @@ const META_VALUE_COLOR_HEX: String = "#f0d5b1"
 ## 强化等级数值色。
 const ENHANCE_VALUE_COLOR_HEX: String = "#82d563"
 
+## 使用与格子相同的注册图标，便于核对当前操作目标。
+@onready var _detail_icon: TextureRect = %DetailIcon
+## 换选物品时从首行阅读，刷新同一物品时保留位置。
+@onready var _description_scroll: ScrollContainer = %ScrollContainer
 ## 物品名称标签；布局与样式在 bag_item_detail.tscn 中编辑。
 @onready var _name_label: RichTextLabel = %NameLabel
 ## 佩戴等级标签。
@@ -41,7 +45,7 @@ const ENHANCE_VALUE_COLOR_HEX: String = "#82d563"
 @onready var _primary_button: RuntimeActionButton = %PrimaryButton
 ## 中间强化按钮占位容器；非装备物品仍保留宽度，避免左右按钮错位。
 @onready var _enhance_slot: Control = %EnhanceSlot
-## 中间强化按钮：仅背包装备时显示，占位由 EnhanceSlot 承担。
+## 中间强化按钮：仅背包内可强化装备显示。
 @onready var _enhance_button: RuntimeActionButton = %EnhanceButton
 ## 右侧次操作按钮：已穿戴显示分享，背包物品显示更多。
 @onready var _secondary_button: RuntimeActionButton = %SecondaryButton
@@ -113,6 +117,9 @@ func set_equipped_item(item: Dictionary) -> void:
 
 ## 写入物品快照并刷新详情文案与操作按钮。
 func _apply_item_snapshot(item: Dictionary) -> void:
+	if _item.is_empty() or BagUiMapper.slot_index(_item) != BagUiMapper.slot_index(item) or BagUiMapper.item_id(_item) != BagUiMapper.item_id(item):
+		_description_scroll.scroll_vertical = 0
+	_detail_icon.texture = BagUiMapper.icon_texture(item)
 	_item = item.duplicate(true)
 	_hide_more_menu()
 	if _name_label != null:
@@ -277,7 +284,7 @@ func _refresh_primary_button() -> void:
 	_primary_button.disabled = not _is_primary_action_enabled()
 
 
-## 刷新中间强化区：背包装备显示按钮，其他背包物品仅保留占位 Control。
+## 刷新中间强化区：仅可强化装备占用中间列，其余操作平分可用宽度。
 func _refresh_enhance_button() -> void:
 	if _enhance_button == null:
 		return
@@ -287,7 +294,7 @@ func _refresh_enhance_button() -> void:
 	)
 	var show_enhance: bool = show_slot and BagUiMapper.is_equipment(_item) and not BagUiMapper.is_damaged(_item)
 	if _enhance_slot != null:
-		_enhance_slot.visible = show_slot
+		_enhance_slot.visible = show_enhance
 	_enhance_button.visible = show_enhance
 	_enhance_button.disabled = not show_enhance
 	if show_enhance:

@@ -150,6 +150,11 @@ func _quests_by_type(quest_type: String) -> Array[Dictionary]:
 func _rebuild_task_cards(container: VBoxContainer, quests: Array[Dictionary]) -> void:
     if container == null:
         return
+    # 列表与空态共享可用高度，避免重复展示当前分类标题。
+    var list_area: Control = container.get_node("%任务列表") as Control
+    var empty_hint: Label = container.get_node("%Empty") as Label
+    list_area.visible = not quests.is_empty()
+    empty_hint.visible = quests.is_empty()
     for child: Node in container.get_children():
         _quest_by_card_id.erase(child.get_instance_id())
         container.remove_child(child)

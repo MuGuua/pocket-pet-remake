@@ -69,18 +69,18 @@ region = Rect2(702, 0, 18, 18)
 [node name="PanelContainer" type="PanelContainer" unique_id=1736326926]
 theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(520, 520)
-custom_maximum_size = Vector2(520, 520)
 offset_right = 520.0
 offset_bottom = 520.0
 
 [node name="基础属性" type="MarginContainer" parent="." unique_id=666780084]
+theme_override_constants/margin_right = 16
 layout_mode = 2
-theme_override_constants/margin_left = 8
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="基础属性" unique_id=1300073357]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 10
 
 [node name="生命" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=2023753501]
 custom_maximum_size = Vector2(-1, 40)
@@ -96,24 +96,26 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/生命" unique_id=1486734293]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "生命："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/生命" unique_id=398965311]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "1500000"
 vertical_alignment = 1
 
 [node name="Label3" type="Label" parent="基础属性/VBoxContainer/生命" unique_id=1703159644]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "/"
 
 [node name="Label4" type="Label" parent="基础属性/VBoxContainer/生命" unique_id=68806172]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "1500000"
 
 [node name="元素属性" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=425515926]
@@ -129,13 +131,15 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/元素属性" unique_id=1635323365]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "元素属性："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/元素属性" unique_id=273467791]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "火"
 vertical_alignment = 1
 
@@ -153,24 +157,26 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/精力" unique_id=1101620225]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "精力："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/精力" unique_id=1386314474]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "1000"
 vertical_alignment = 1
 
 [node name="Label3" type="Label" parent="基础属性/VBoxContainer/精力" unique_id=1620883281]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "/"
 
 [node name="Label4" type="Label" parent="基础属性/VBoxContainer/精力" unique_id=1035825430]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "1000"
 
 [node name="经验" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=41560587]
@@ -186,22 +192,25 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/经验" unique_id=1007527343]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "经验："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/经验" unique_id=2068974324]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "58888（28.33%）"
 vertical_alignment = 1
 
 [node name="修炼与守护等级" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=771666066]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 14
 
 [node name="修炼" type="HBoxContainer" parent="基础属性/VBoxContainer/修炼与守护等级" unique_id=1414392535]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -225,18 +234,21 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/修炼与守护等级/修炼" unique_id=1486634415]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "修炼："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/修炼与守护等级/修炼" unique_id=315478079]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "0"
 vertical_alignment = 1
 
 [node name="守护等级" type="HBoxContainer" parent="基础属性/VBoxContainer/修炼与守护等级" unique_id=1130516813]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -249,22 +261,25 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/修炼与守护等级/守护等级" unique_id=1890054710]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "守护等级："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/修炼与守护等级/守护等级" unique_id=25231652]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "120"
 vertical_alignment = 1
 
 [node name="攻击与防御" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=202676603]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 14
 
 [node name="攻击" type="HBoxContainer" parent="基础属性/VBoxContainer/攻击与防御" unique_id=177893121]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -277,18 +292,21 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/攻击与防御/攻击" unique_id=33024083]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "攻击："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/攻击与防御/攻击" unique_id=930220592]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "250000"
 vertical_alignment = 1
 
 [node name="防御" type="HBoxContainer" parent="基础属性/VBoxContainer/攻击与防御" unique_id=542101511]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -301,22 +319,25 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/攻击与防御/防御" unique_id=503688096]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "防御："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/攻击与防御/防御" unique_id=829769881]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "250000"
 vertical_alignment = 1
 
 [node name="速度与法力" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=2070551933]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 14
 
 [node name="速度" type="HBoxContainer" parent="基础属性/VBoxContainer/速度与法力" unique_id=297703300]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -329,18 +350,21 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/速度与法力/速度" unique_id=60115180]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "速度："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/速度与法力/速度" unique_id=398781989]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "30000"
 vertical_alignment = 1
 
 [node name="法力" type="HBoxContainer" parent="基础属性/VBoxContainer/速度与法力" unique_id=2031350838]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -353,22 +377,25 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/速度与法力/法力" unique_id=918566569]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "法力："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/速度与法力/法力" unique_id=840955593]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "50000"
 vertical_alignment = 1
 
 [node name="命中与闪避" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=424984331]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 14
 
 [node name="命中" type="HBoxContainer" parent="基础属性/VBoxContainer/命中与闪避" unique_id=463984153]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -381,18 +408,21 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/命中与闪避/命中" unique_id=1490906996]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "命中："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/命中与闪避/命中" unique_id=1897878981]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "118"
 vertical_alignment = 1
 
 [node name="闪避" type="HBoxContainer" parent="基础属性/VBoxContainer/命中与闪避" unique_id=462813640]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -405,22 +435,25 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/命中与闪避/闪避" unique_id=1128134618]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "闪避："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/命中与闪避/闪避" unique_id=994915344]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "24"
 vertical_alignment = 1
 
 [node name="致命与爆伤" type="HBoxContainer" parent="基础属性/VBoxContainer" unique_id=1092387867]
 custom_maximum_size = Vector2(-1, 40)
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 14
 
 [node name="致命" type="HBoxContainer" parent="基础属性/VBoxContainer/致命与爆伤" unique_id=1724757890]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -433,18 +466,21 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/致命" unique_id=1600758359]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "致命："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/致命" unique_id=258199681]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "150"
 vertical_alignment = 1
 
 [node name="爆伤" type="HBoxContainer" parent="基础属性/VBoxContainer/致命与爆伤" unique_id=257999757]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -468,13 +504,15 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/爆伤" unique_id=946981866]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "爆伤："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/致命与爆伤/爆伤" unique_id=2050746263]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "2000%"
 vertical_alignment = 1
 
@@ -491,17 +529,19 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="基础属性/VBoxContainer/里世界潜力" unique_id=311620866]
+size_flags_horizontal = 3
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "里世界潜力："
 
 [node name="Label2" type="Label" parent="基础属性/VBoxContainer/里世界潜力" unique_id=2042260363]
+theme_override_colors/font_color = Color(1, 0.874, 0.52, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "10073"
 vertical_alignment = 1
 
 [node name="Label3" type="Label" parent="基础属性/VBoxContainer/里世界潜力" unique_id=1379298741]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "已强化完成"

@@ -34,7 +34,9 @@ const DEFAULT_TAB_KEY: String = "basic"
 
 ## 标题栏关闭按钮。
 @onready var _close_button: BaseButton = get_node_or_null("PanelContainer/MarginContainer/VBoxContainer/Title/HBoxContainer/Button") as BaseButton
-## 左侧宠物列表容器，复用场景里已有的宠物按钮组件。
+## 随队列内容一起收起的头像栏。
+@onready var _roster: Control = %"宠物列表"
+## 横排宠物列表容器，复用场景里已有的宠物按钮组件。
 @onready var _pet_grid: GridContainer = get_node_or_null("PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/宠物列表/MarginContainer/GridContainer") as GridContainer
 ## 顶部展示区的宠物名称。
 @onready var _pet_name_label: RichTextLabel = get_node_or_null("PanelContainer/MarginContainer/VBoxContainer/DisplayPanel/PanelContainer/VBoxContainer/PanelContainer/HBoxContainer/PetName") as RichTextLabel
@@ -471,8 +473,10 @@ func _request_selected_pet_skill_detail() -> void:
     _pending_skill_detail_seq = App.request_pet_skill_detail(_selected_pet_uid)
 
 
-## 刷新左侧宠物列表按钮的图标、出战标记和选中状态。
+## 刷新横排宠物列表按钮的图标、出战标记和选中状态。
 func _refresh_pet_buttons() -> void:
+    # 没有宠物时收起整行，避免空栏占据属性区域。
+    _roster.visible = not GameState.pets.is_empty()
     for button_index: int in range(_pet_buttons.size()):
         var button: BaseButton = _pet_buttons[button_index]
         var has_pet: bool = button_index < GameState.pets.size() and GameState.pets[button_index] is Dictionary

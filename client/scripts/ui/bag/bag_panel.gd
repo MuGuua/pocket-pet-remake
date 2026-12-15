@@ -6,7 +6,6 @@ const DEFAULT_CAPACITY: int = 300
 const FILTER_ALL: String = "all"
 const FILTER_EQUIPMENT: String = "equipment"
 const FILTER_OTHER: String = "other"
-const BAG_ITEM_DETAIL_SCENE: PackedScene = preload("res://scenes/ui/bag/bag_item_detail.tscn")
 const RUNTIME_PROGRESS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/common/runtime_progress_overlay.tscn")
 const RUNTIME_PROGRESS_BAR_OVERLAY_SCENE: PackedScene = preload(RuntimeProgressBarOverlay.SCENE_PATH)
 const REWARD_POPUP_SCENE: PackedScene = preload("res://scenes/ui/common/reward_popup.tscn")
@@ -28,21 +27,9 @@ const USE_ITEM_PROGRESS_DURATION_SEC: float = 1.0
 const USE_ITEM_PROGRESS_STATUS_TEXT: String = "使用中..."
 ## 拉取目标列表请求超时帧数。
 const USE_TARGET_FETCH_TIMEOUT_FRAMES: int = 300
-## 详情面板与锚点按钮之间的垂直间距（像素）。
-const DETAIL_ANCHOR_GAP_Y: float = 12.0
-## 锚点横向位置低于该比例时，面板出现在右上方。
-const DETAIL_ZONE_LEFT_THRESHOLD: float = 0.33
-## 锚点横向位置高于该比例时，面板出现在左上方。
-const DETAIL_ZONE_RIGHT_THRESHOLD: float = 0.66
-
-enum DetailAnchorZone {
-	LEFT,
-	CENTER,
-	RIGHT,
-}
 
 @onready var _close_button: Button = $RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer/Button
-@onready var _equipment_root: Node = $RootPanel/MarginContainer/VBoxContainer/EquipmentSlot
+@onready var _equipment_root: Control = $RootPanel/MarginContainer/VBoxContainer/EquipmentSlot
 @onready var _capacity_label: Label = $RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/PanelContainer/HBoxContainer/Label
 @onready var _gold_label: Label = $RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/GoldCoinAmount
 @onready var _silver_label: Label = $RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/SilverCoinAmount
@@ -59,24 +46,18 @@ enum DetailAnchorZone {
 var _slots: Array[BagSlot] = []
 ## 当前可卸装的装备槽节点缓存。
 var _equipment_slots: Array[EquipmentSlot] = []
-## 详情 overlay 根节点；覆盖背包面板并带独立遮罩，点空白只关详情不关背包。
-var _detail_overlay: Control = null
-## 详情 overlay 的全屏遮罩。
-var _detail_dim: ColorRect = null
-## 详情弹层里的内容面板。
-var _detail_panel: BagItemDetail = null
+## 物品说明与穿戴区共用下半屏，切换物品时保留格子和翻页入口。
+@onready var _detail_panel: BagItemDetail = $RootPanel/MarginContainer/VBoxContainer/ItemDetail
 ## 当前页索引，从 0 开始。
 var _current_page: int = 0
 ## 当前背包筛选分类：all / equipment / other。
 var _current_filter: String = FILTER_ALL
 ## 当前选中的背包格子编号，使用服务端 slot_index。
 var _selected_slot_index: int = 0
-## 当前选中的服务端物品快照，供详情弹层和操作按钮复用。
+## 当前选中的服务端物品快照，供详情区和操作按钮复用。
 var _selected_item: Dictionary = {}
-## 当前选中的已穿戴装备槽位标识；用于详情弹层卸装和刷新。
+## 当前选中的已穿戴装备槽位标识；用于详情区卸装和刷新。
 var _selected_equip_slot_key: String = ""
-## 当前详情面板相对定位所使用的锚点控件（背包格子或装备槽）。
-var _detail_anchor: Control = null
 ## 通用请求 loading 遮罩；等待回包等流程复用 GenericLoadingScene。
 var _progress_overlay: RuntimeProgressOverlay = null
 ## 开礼包专用线性进度条遮罩；保留固定 3 秒进度条演出，不走 GenericLoadingScene。
@@ -167,7 +148,7 @@ var _use_target_fetch_ok: bool = false
 var _use_target_fetch_handler: Callable = Callable()
 
 
-## 初始化背包面板：绑定按钮、订阅 GameState，并懒创建详情弹层。
+## 初始化背包面板：绑定按钮、订阅 GameState，并懒创建详情区。
 func _ready() -> void:
 	super._ready()
 	if _close_button != null:
@@ -194,7 +175,8 @@ func _ready() -> void:
 	_collect_bag_slots()
 	_collect_equipment_slots(_equipment_root, _equipment_slots)
 	_bind_equipment_slot_actions()
-	_ensure_detail_overlay()
+	_detail_panel.action_requested.connect(_on_item_action_requested)
+	_detail_panel.close_requested.connect(_on_detail_panel_close_requested)
 	_sync_filter_buttons()
 	_refresh_panel()
 
@@ -311,7 +293,7 @@ func _wait_equipment_list_request(expected_seq: int) -> Dictionary:
 	}
 
 
-## 关闭背包并同步关闭详情弹层，避免旧选中状态残留到下一次打开。
+## 关闭背包并同步关闭详情区，避免旧选中状态残留到下一次打开。
 func close_menu() -> void:
 	_open_bag_load_generation += 1
 	if _progress_overlay != null:
@@ -328,7 +310,7 @@ func close_menu() -> void:
 	_hide_repair_popup()
 	_hide_repair_success_popup()
 	_end_box_open_deferred_refresh(false)
-	_hide_detail_popup()
+	_hide_detail()
 	super.close_menu()
 
 
@@ -336,13 +318,13 @@ func close_menu() -> void:
 func _close_all_overlays() -> void:
 	_cancel_box_open_presentation()
 	_cancel_use_item_presentation()
-	_hide_detail_popup()
+	_hide_detail()
 
 
-## 点根面板遮罩时若详情已打开，仅关闭详情层。
+## 点行囊外侧时优先返回穿戴区。
 func _dismiss_top_overlay() -> bool:
-	if _detail_overlay != null and _detail_overlay.visible:
-		_hide_detail_popup()
+	if _detail_panel.visible:
+		_on_detail_panel_close_requested()
 		return true
 	return false
 
@@ -461,7 +443,7 @@ func _set_page(page_index: int) -> void:
 		_current_page = 0
 	else:
 		_current_page = clampi(page_index, 0, page_count - 1)
-	_hide_detail_popup()
+	_hide_detail()
 	_request_current_bag_page()
 
 
@@ -511,23 +493,24 @@ func _collect_bag_slots() -> void:
 			_slots.append(slot)
 
 
-## 点击背包格子后记录服务端 slot_index，并打开详情弹层让玩家走权威操作。
+## 点击背包格子后记录服务端 slot_index，并打开详情区让玩家走权威操作。
 func _on_slot_item_selected(item: Dictionary) -> void:
 	_selected_equip_slot_key = ""
 	_selected_item = item.duplicate(true)
 	_selected_slot_index = BagUiMapper.slot_index(_selected_item)
 	_apply_selected_slot_visuals()
-	var anchor_slot: BagSlot = _find_visible_slot_by_index(_selected_slot_index)
-	_show_item_detail(_selected_item, anchor_slot)
+	_equipment_root.hide()
+	_detail_panel.set_item(_selected_item)
+	_detail_panel.show()
 
 
-## 响应底部分类按钮切换，并把分页重置到筛选结果的第一页。
+## 响应上方分类按钮切换，并把分页重置到筛选结果的第一页。
 func _on_filter_button_pressed(filter_key: String) -> void:
 	if filter_key == _current_filter:
 		return
 	_current_filter = filter_key
 	_current_page = 0
-	_hide_detail_popup()
+	_hide_detail()
 	_sync_filter_buttons()
 	_request_current_bag_page()
 
@@ -549,14 +532,14 @@ func _collect_equipment_slots(node: Node, result: Array[EquipmentSlot]) -> void:
 		_collect_equipment_slots(child, result)
 
 
-## 给所有装备槽绑定按下事件；点击已装备槽位时打开详情弹层。
+## 给所有装备槽绑定按下事件；点击已装备槽位时打开详情区。
 func _bind_equipment_slot_actions() -> void:
 	for slot: EquipmentSlot in _equipment_slots:
 		if not slot.pressed.is_connected(_on_equipment_slot_pressed.bind(slot)):
 			slot.pressed.connect(_on_equipment_slot_pressed.bind(slot))
 
 
-## 点击已装备槽位后打开详情弹层；空槽点击只给出提示。
+## 点击已装备槽位后打开详情区；空槽点击只给出提示。
 func _on_equipment_slot_pressed(slot: EquipmentSlot) -> void:
 	if slot == null or not slot.has_equipment():
 		App.show_error("该装备槽当前没有已装备物品。")
@@ -569,7 +552,9 @@ func _on_equipment_slot_pressed(slot: EquipmentSlot) -> void:
 	_selected_slot_index = 0
 	_apply_selected_slot_visuals()
 	_selected_equip_slot_key = equip_slot_key
-	_show_equipped_item_detail(slot.get_equipment(), slot)
+	_equipment_root.hide()
+	_detail_panel.set_equipped_item(slot.get_equipment())
+	_detail_panel.show()
 
 
 ## 刷新页内格子的选中态，确保翻页、筛选切换或服务端回包后高亮状态仍然正确。
@@ -583,7 +568,7 @@ func _apply_selected_slot_visuals() -> void:
 			_slots[index].set_selected(false)
 
 
-## 根据最新服务端快照和当前筛选结果同步选中物品；若已不存在或不在当前筛选内则清掉选中和详情弹层。
+## 根据最新服务端快照和当前筛选结果同步选中物品；若已不存在或不在当前筛选内则清掉选中和详情区。
 func _refresh_selected_item_state() -> void:
 	if _selected_slot_index <= 0:
 		return
@@ -599,126 +584,36 @@ func _refresh_selected_item_state() -> void:
 		_selected_item.clear()
 		_selected_slot_index = 0
 		_apply_selected_slot_visuals()
-		_hide_detail_popup()
+		_hide_detail()
 		return
 	_selected_item = matched_item
-	if _detail_panel != null and _detail_overlay != null and _detail_overlay.visible:
+	if _detail_panel.visible:
 		_detail_panel.set_item(_selected_item)
 
 
-## 懒创建背包详情 overlay：全屏遮罩 + 居中详情，点遮罩只关详情不关背包。
-func _ensure_detail_overlay() -> void:
-	if _detail_overlay != null:
-		return
-	_detail_overlay = Control.new()
-	_detail_overlay.name = "DetailOverlay"
-	_detail_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_detail_overlay.offset_left = 0.0
-	_detail_overlay.offset_top = 0.0
-	_detail_overlay.offset_right = 0.0
-	_detail_overlay.offset_bottom = 0.0
-	_detail_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_detail_overlay.hide()
-	add_child(_detail_overlay)
-
-	_detail_dim = ColorRect.new()
-	_detail_dim.name = "DetailDim"
-	_detail_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_detail_dim.offset_left = 0.0
-	_detail_dim.offset_top = 0.0
-	_detail_dim.offset_right = 0.0
-	_detail_dim.offset_bottom = 0.0
-	_detail_dim.color = Color(0.0, 0.0, 0.0, 0.42)
-	_detail_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_detail_dim.gui_input.connect(_on_detail_dim_gui_input)
-	_detail_overlay.add_child(_detail_dim)
-
-	_detail_panel = BAG_ITEM_DETAIL_SCENE.instantiate() as BagItemDetail
-	if _detail_panel == null:
-		return
-	_detail_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_detail_overlay.add_child(_detail_panel)
-	if not _detail_panel.action_requested.is_connected(_on_item_action_requested):
-		_detail_panel.action_requested.connect(_on_item_action_requested)
-	if not _detail_panel.close_requested.is_connected(_on_detail_panel_close_requested):
-		_detail_panel.close_requested.connect(_on_detail_panel_close_requested)
-
-
-## 详情遮罩收到按下输入时只吞掉事件，不再自动关闭详情层。
-func _on_detail_dim_gui_input(event: InputEvent) -> void:
-	if _detail_overlay == null or not _detail_overlay.visible:
-		return
-	if not _is_dismiss_event(event):
-		return
-	get_viewport().set_input_as_handled()
-	if _detail_dim != null:
-		_detail_dim.accept_event()
-
-
-## 显示当前选中物品详情，并根据点击格子动态定位到按钮上方。
-func _show_item_detail(item: Dictionary, anchor: Control = null) -> void:
-	if item.is_empty():
-		return
+## 收起说明时恢复穿戴区，保留当前分类和分页。
+func _hide_detail() -> void:
 	_selected_equip_slot_key = ""
-	_ensure_detail_overlay()
-	if _detail_overlay == null or _detail_panel == null:
-		return
-	_detail_anchor = anchor
-	_detail_panel.set_item(item)
-	_open_detail_popup(anchor)
-
-
-## 显示已穿戴装备详情，并根据点击装备槽动态定位到按钮上方。
-func _show_equipped_item_detail(item: Dictionary, anchor: Control = null) -> void:
-	if item.is_empty():
-		return
-	_ensure_detail_overlay()
-	if _detail_overlay == null or _detail_panel == null:
-		return
-	_detail_anchor = anchor
-	_detail_panel.set_equipped_item(item)
-	_open_detail_popup(anchor)
-
-
-## 打开详情 overlay 并置于当前面板最顶层，随后按锚点控件计算面板位置。
-func _open_detail_popup(anchor: Control = null) -> void:
-	if _detail_overlay == null:
-		return
-	if _detail_panel != null:
-		_detail_panel.show()
-	_detail_overlay.show()
-	move_child(_detail_overlay, get_child_count() - 1)
-	call_deferred("_apply_detail_panel_position", anchor)
-
-
-## 关闭详情 overlay 并清空当前选中物品，避免旧高亮残留到下一次交互。
-func _hide_detail_popup() -> void:
-	if _detail_overlay != null:
-		_detail_overlay.hide()
-	if _detail_panel != null:
-		_detail_panel.hide()
-		_detail_panel.clear_item()
-	_detail_anchor = null
+	_detail_panel.hide()
+	_detail_panel.clear_item()
+	_equipment_root.show()
 	_selected_item.clear()
 	_selected_slot_index = 0
 
 
-## 响应详情面板右上角关闭按钮，沿用现有详情层收起逻辑。
+## 关闭说明并清除格子的选中描边。
 func _on_detail_panel_close_requested() -> void:
-	_hide_detail_popup()
-	_selected_equip_slot_key = ""
+	_hide_detail()
 	_apply_selected_slot_visuals()
 
 
-## 已穿戴装备快照变化后，若详情弹层仍打开则同步最新数据；卸空后自动关闭弹层。
+## 已穿戴装备快照变化后，若详情区仍打开则同步最新数据；卸空后自动关闭弹层。
 func _refresh_equipped_detail_if_needed() -> void:
-	if _selected_equip_slot_key.is_empty() or _detail_overlay == null or not _detail_overlay.visible:
-		return
-	if _detail_panel == null:
+	if _selected_equip_slot_key.is_empty() or not _detail_panel.visible:
 		return
 	var matched_item: Dictionary = _find_equipped_item_by_slot(_selected_equip_slot_key)
 	if matched_item.is_empty():
-		_hide_detail_popup()
+		_hide_detail()
 		return
 	_selected_item.clear()
 	_detail_panel.set_equipped_item(matched_item)
@@ -735,67 +630,7 @@ func _find_equipped_item_by_slot(slot_key: String) -> Dictionary:
 	return {}
 
 
-## 在当前页格子列表中查找与 slot_index 对应的 BagSlot，供详情面板定位。
-func _find_visible_slot_by_index(slot_index: int) -> BagSlot:
-	if slot_index <= 0:
-		return null
-	var page_items: Array = _collect_bag_items()
-	for index: int in range(_slots.size()):
-		if index >= page_items.size():
-			continue
-		var item_variant: Variant = page_items[index]
-		if item_variant is not Dictionary:
-			continue
-		var item: Dictionary = item_variant as Dictionary
-		if BagUiMapper.slot_index(item) == slot_index:
-			return _slots[index]
-	return null
-
-
-## 根据锚点在 overlay 中的横向位置，判断详情面板应出现在右上方 / 正上方 / 左上方。
-func _resolve_detail_anchor_zone(anchor: Control) -> DetailAnchorZone:
-	if anchor == null or _detail_overlay == null:
-		return DetailAnchorZone.CENTER
-	var overlay_rect: Rect2 = _detail_overlay.get_global_rect()
-	var anchor_rect: Rect2 = anchor.get_global_rect()
-	var anchor_center_x: float = anchor_rect.position.x + anchor_rect.size.x * 0.5
-	var relative_x: float = (anchor_center_x - overlay_rect.position.x) / maxf(overlay_rect.size.x, 1.0)
-	if relative_x <= DETAIL_ZONE_LEFT_THRESHOLD:
-		return DetailAnchorZone.LEFT
-	if relative_x >= DETAIL_ZONE_RIGHT_THRESHOLD:
-		return DetailAnchorZone.RIGHT
-	return DetailAnchorZone.CENTER
-
-
-## 将详情面板定位到锚点上方：左侧格子偏右、中间居中、右侧格子偏左，且不遮挡锚点。
-func _apply_detail_panel_position(anchor: Control) -> void:
-	if _detail_panel == null or _detail_overlay == null or not _detail_overlay.visible:
-		return
-	var panel_size: Vector2 = _detail_panel.size
-	if panel_size.x <= 0.0 or panel_size.y <= 0.0:
-		panel_size = _detail_panel.get_combined_minimum_size()
-	if panel_size.x <= 0.0 or panel_size.y <= 0.0:
-		return
-	var bounds_rect: Rect2 = _detail_overlay.get_global_rect()
-	var global_x: float = bounds_rect.position.x + (bounds_rect.size.x - panel_size.x) * 0.5
-	var global_y: float = bounds_rect.position.y + (bounds_rect.size.y - panel_size.y) * 0.5
-	if anchor != null and anchor.is_inside_tree():
-		var anchor_rect: Rect2 = anchor.get_global_rect()
-		var anchor_center_x: float = anchor_rect.position.x + anchor_rect.size.x * 0.5
-		global_y = anchor_rect.position.y - panel_size.y - DETAIL_ANCHOR_GAP_Y
-		match _resolve_detail_anchor_zone(anchor):
-			DetailAnchorZone.LEFT:
-				global_x = anchor_center_x
-			DetailAnchorZone.CENTER:
-				global_x = anchor_center_x - panel_size.x * 0.5
-			DetailAnchorZone.RIGHT:
-				global_x = anchor_center_x - panel_size.x
-	global_x = clampf(global_x, bounds_rect.position.x, bounds_rect.position.x + bounds_rect.size.x - panel_size.x)
-	global_y = clampf(global_y, bounds_rect.position.y, bounds_rect.position.y + bounds_rect.size.y - panel_size.y)
-	_detail_panel.global_position = Vector2(global_x, global_y)
-
-
-## 同步底部三个分类按钮的按下状态：左边全部、中间装备、右边其他。
+## 同步上方三个分类按钮的按下状态：左边全部、中间装备、右边其他。
 func _sync_filter_buttons() -> void:
 	if _filter_all_button != null:
 		_filter_all_button.button_pressed = _current_filter == FILTER_ALL
@@ -816,7 +651,7 @@ func _send_current_bag_page_request() -> int:
 	return App.request_bag_list(_current_page + 1, SLOTS_PER_PAGE, _current_filter)
 
 
-## 处理详情弹层的按钮动作：装备/使用/卸下走服务端权威协议，分享暂留占位。
+## 处理详情区的按钮动作：装备/使用/卸下走服务端权威协议，分享暂留占位。
 func _on_item_action_requested(action_key: String, item: Dictionary) -> void:
 	if item.is_empty():
 		return
@@ -848,7 +683,7 @@ func _execute_unequip_action(item: Dictionary) -> void:
 		App.show_error("装备槽标识缺失，暂时无法卸下。")
 		return
 	App.request_player_unequip(equip_slot_key, "bag")
-	_hide_detail_popup()
+	_hide_detail()
 
 
 ## 按物品类型把“主操作”分发到对应服务端权威接口。
@@ -862,7 +697,7 @@ func _execute_primary_item_action(item: Dictionary) -> void:
 			App.show_error("该装备已损坏，请先修复后再佩戴。")
 			return
 		App.request_player_equip(slot_index, "bag")
-		_hide_detail_popup()
+		_hide_detail()
 		return
 	if BagUiMapper.is_box_item(item):
 		_execute_box_open_action(item)
@@ -880,7 +715,7 @@ func _execute_primary_item_action(item: Dictionary) -> void:
 func _run_use_item_with_pet_target(item: Dictionary) -> void:
 	if _use_item_in_flight:
 		return
-	_hide_detail_popup()
+	_hide_detail()
 	await _ensure_use_target_picker()
 	if _use_target_picker == null:
 		App.show_error("目标选择弹窗初始化失败，请稍后再试。")
@@ -906,7 +741,7 @@ func _run_use_item_with_pet_target(item: Dictionary) -> void:
 func _run_use_item_with_equipment_target(item: Dictionary) -> void:
 	if _use_item_in_flight:
 		return
-	_hide_detail_popup()
+	_hide_detail()
 	await _ensure_use_target_picker()
 	if _use_target_picker == null:
 		App.show_error("目标选择弹窗初始化失败，请稍后再试。")
@@ -929,7 +764,7 @@ func _run_use_item_with_equipment_target(item: Dictionary) -> void:
 func _run_generic_use_item_action(item: Dictionary) -> void:
 	if _use_item_in_flight:
 		return
-	_hide_detail_popup()
+	_hide_detail()
 	await _submit_use_item_request(item, 0, "")
 
 
@@ -1175,7 +1010,7 @@ func _execute_drop_action(item: Dictionary) -> void:
 	if not GameState.is_ws_authenticated:
 		App.show_error("当前未连接服务端，请重新登录后再丢弃。")
 		return
-	_hide_detail_popup()
+	_hide_detail()
 	await get_tree().process_frame
 	_ensure_drop_popup()
 	if _drop_popup == null:
@@ -1369,7 +1204,7 @@ func _execute_box_open_action(item: Dictionary) -> void:
 	if slot_index <= 0:
 		App.show_error("物品格子编号无效，暂时无法操作。")
 		return
-	_hide_detail_popup()
+	_hide_detail()
 	await _ensure_runtime_popup_ui_ready()
 	_defer_bag_visual_refresh = true
 	_box_open_in_flight = true
@@ -1404,7 +1239,7 @@ func _open_enhance_popup(item: Dictionary) -> void:
 		var refreshed_item: Dictionary = _find_bag_item_by_uid(item_uid)
 		if not refreshed_item.is_empty():
 			item = refreshed_item
-	_hide_detail_popup()
+	_hide_detail()
 	_ensure_enhance_popup()
 	if _enhance_popup == null:
 		return
@@ -1587,7 +1422,7 @@ func _execute_repair_action(item: Dictionary) -> void:
 	if not GameState.is_ws_authenticated:
 		App.show_error("当前未连接服务端，请重新登录后再修复。")
 		return
-	_hide_detail_popup()
+	_hide_detail()
 	await get_tree().process_frame
 	_ensure_repair_popup()
 	if _repair_popup == null:

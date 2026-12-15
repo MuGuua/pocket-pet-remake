@@ -57,7 +57,6 @@ region = Rect2(864, 0, 18, 18)
 [node name="PanelContainer" type="PanelContainer" unique_id=1736326926]
 theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(520, 520)
-custom_maximum_size = Vector2(520, 520)
 offset_right = 520.0
 offset_bottom = 520.0
 
@@ -163,9 +162,10 @@ vertical_alignment = 1
 [node name="混乱与昏睡" type="HBoxContainer" parent="状态抗性/VBoxContainer" unique_id=202676603]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 14
 
 [node name="混乱" type="HBoxContainer" parent="状态抗性/VBoxContainer/混乱与昏睡" unique_id=177893121]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -190,6 +190,7 @@ text = "250"
 vertical_alignment = 1
 
 [node name="昏睡" type="HBoxContainer" parent="状态抗性/VBoxContainer/混乱与昏睡" unique_id=542101511]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -215,9 +216,10 @@ vertical_alignment = 1
 [node name="麻痹与封印" type="HBoxContainer" parent="状态抗性/VBoxContainer" unique_id=2070551933]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 14
 
 [node name="麻痹" type="HBoxContainer" parent="状态抗性/VBoxContainer/麻痹与封印" unique_id=297703300]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -242,6 +244,7 @@ text = "300"
 vertical_alignment = 1
 
 [node name="封印" type="HBoxContainer" parent="状态抗性/VBoxContainer/麻痹与封印" unique_id=2031350838]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -291,9 +294,10 @@ vertical_alignment = 1
 [node name="抗致命与抗爆伤" type="HBoxContainer" parent="状态抗性/VBoxContainer" unique_id=1092387867]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 14
 
 [node name="抗致命" type="HBoxContainer" parent="状态抗性/VBoxContainer/抗致命与抗爆伤" unique_id=1724757890]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -318,6 +322,7 @@ text = "150"
 vertical_alignment = 1
 
 [node name="抗爆伤" type="HBoxContainer" parent="状态抗性/VBoxContainer/抗致命与抗爆伤" unique_id=257999757]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -354,9 +359,10 @@ vertical_alignment = 1
 [node name="抗人物与抗宠物" type="HBoxContainer" parent="状态抗性/VBoxContainer" unique_id=200758124]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 14
 
 [node name="抗人物" type="HBoxContainer" parent="状态抗性/VBoxContainer/抗人物与抗宠物" unique_id=450685164]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -381,6 +387,7 @@ text = "15"
 vertical_alignment = 1
 
 [node name="抗宠物" type="HBoxContainer" parent="状态抗性/VBoxContainer/抗人物与抗宠物" unique_id=2006815280]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 

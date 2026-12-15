@@ -29,7 +29,7 @@ layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="UiLayer/PanelContainer/LoginCard" unique_id=349645792]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 
 [node name="TitleLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=83763732]
 theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
@@ -38,6 +38,31 @@ theme_override_font_sizes/font_size = 56
 text = "口袋精灵"
 horizontal_alignment = 1
 
+[node name="Mode" type="HBoxContainer" parent="UiLayer/PanelContainer/LoginCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SignIn" type="Button" parent="UiLayer/PanelContainer/LoginCard/VBox/Mode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+toggle_mode = true
+text = "账号登录"
+
+[node name="SignUp" type="Button" parent="UiLayer/PanelContainer/LoginCard/VBox/Mode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+toggle_mode = true
+text = "注册账号"
+
+[node name="DevServerSwitcher" parent="UiLayer/PanelContainer/LoginCard/VBox" instance=ExtResource("3_6e4jy")]
+unique_name_in_owner = true
+
 [node name="AccountLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=1830989906]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
@@ -45,9 +70,9 @@ text = "账号"
 
 [node name="AccountInput" type="LineEdit" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=876209745]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 placeholder_text = "请输入账号"
 
 [node name="PasswordLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=654402963]
@@ -57,31 +82,37 @@ text = "密码"
 
 [node name="PasswordInput" type="LineEdit" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=606838627]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 placeholder_text = "请输入密码"
 secret = true
 
 [node name="ConfirmPasswordLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=904063895]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "确认密码"
 
 [node name="ConfirmPasswordInput" type="LineEdit" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=285986992]
+visible = false
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 placeholder_text = "请再次输入密码"
 secret = true
 
 [node name="GenderLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=66382306]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "初始形象"
 
 [node name="GenderOptionButton" type="OptionButton" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=228674099]
+visible = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
@@ -94,21 +125,24 @@ theme_override_constants/separation = 6
 [node name="LoginButton" type="Button" parent="UiLayer/PanelContainer/LoginCard/VBox/ActionButtons" unique_id=499299]
 theme_type_variation = &"Primary"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 text = "登录并进入世界"
 
 [node name="RegisterButton" type="Button" parent="UiLayer/PanelContainer/LoginCard/VBox/ActionButtons" unique_id=1934375951]
+theme_type_variation = &"Primary"
+visible = false
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = "注册"
+theme_override_font_sizes/font_size = 30
+text = "注册并进入世界"
 
 [node name="HintLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=1304225988]
+horizontal_alignment = 1
 theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 unique_name_in_owner = true
 custom_minimum_size = Vector2(50, 0)
@@ -117,7 +151,16 @@ theme_override_font_sizes/font_size = 20
 text = "演示账号: demo  演示密码: demo123"
 autowrap_mode = 3
 
+[node name="Diagnostics" type="Button" parent="UiLayer/PanelContainer/LoginCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+theme_override_font_sizes/font_size = 21
+toggle_mode = true
+text = "连接详情  ＋"
+
 [node name="StatusLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=992455412]
+visible = false
 theme_override_colors/font_color = Color(0.7451, 0.8235, 0.9216, 1)
 autowrap_mode = 3
 unique_name_in_owner = true
@@ -126,6 +169,7 @@ theme_override_font_sizes/font_size = 20
 text = "连接状态: idle"
 
 [node name="SceneLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=152708878]
+visible = false
 theme_override_colors/font_color = Color(0.7451, 0.8235, 0.9216, 1)
 autowrap_mode = 3
 unique_name_in_owner = true
@@ -134,6 +178,7 @@ theme_override_font_sizes/font_size = 20
 text = "场景: 未进入"
 
 [node name="PlayerLabel" type="Label" parent="UiLayer/PanelContainer/LoginCard/VBox" unique_id=67220410]
+visible = false
 theme_override_colors/font_color = Color(0.7451, 0.8235, 0.9216, 1)
 autowrap_mode = 3
 unique_name_in_owner = true
@@ -148,9 +193,6 @@ custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 20
 scroll_following = true
-
-[node name="DevServerSwitcher" parent="UiLayer/PanelContainer/LoginCard/VBox" instance=ExtResource("3_6e4jy")]
-unique_name_in_owner = true
 
 [node name="TransitionOverlay" type="ColorRect" parent="UiLayer" unique_id=812509551]
 unique_name_in_owner = true

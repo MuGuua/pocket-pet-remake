@@ -15,7 +15,7 @@ signal panel_closed
 @onready var _close_button: BaseButton = get_node_or_null("Root/Panel/Layout/RuntimeActionButton") as BaseButton
 
 ## 复用场景按钮，购买参数始终来自当前商品快照。
-const GOODS_ROW: PackedScene = preload("res://scenes/ui/common/option_row.tscn")
+@onready var _goods_template: Button = %GoodsTemplate
 
 ## 当前商店 NPC 实体 ID，购买请求必须原样带回服务端做 proximity 校验。
 var _shop_entity_id: int = 0
@@ -107,9 +107,12 @@ func _rebuild_goods(goods_variant: Variant) -> void:
 		var item_id: int = int(good_payload.get("item_id", 0))
 		var item_name: String = str(good_payload.get("item_name", "未知物品"))
 		var price_copper: int = int(good_payload.get("price_copper", 0))
-		var buy_button: Button = GOODS_ROW.instantiate() as Button
-		buy_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		buy_button.text = "%s - %d 铜" % [item_name, price_copper]
+		var buy_button: Button = _goods_template.duplicate() as Button
+		buy_button.get_node("Line/Icon").texture = ItemIcons.resolve_texture(item_id)
+		buy_button.get_node("Line/ItemName").text = item_name
+		buy_button.get_node("Line/Price").text = "%d 铜" % price_copper
+		buy_button.tooltip_text = "%s - %d 铜" % [item_name, price_copper]
+		buy_button.show()
 		buy_button.pressed.connect(_on_buy_button_pressed.bind(item_id, price_copper))
 		_goods_container.add_child(buy_button)
 

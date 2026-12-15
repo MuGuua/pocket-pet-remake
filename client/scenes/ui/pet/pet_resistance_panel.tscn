@@ -38,7 +38,6 @@ region = Rect2(281, 180, 44, 9)
 [node name="PanelContainer" type="PanelContainer" unique_id=1736326926]
 theme_type_variation = &"Inset"
 custom_minimum_size = Vector2(520, 520)
-custom_maximum_size = Vector2(520, 520)
 offset_right = 520.0
 offset_bottom = 520.0
 

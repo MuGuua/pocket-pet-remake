@@ -1,62 +1,31 @@
 [gd_scene format=3 uid="uid://byj1f4bjgu4nf"]
 
-[ext_resource type="Texture2D" uid="uid://dnildif8vujac" path="res://asset/分类/ui/UI.png" id="1_nx4qt"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_y1mnv"]
-atlas = ExtResource("1_nx4qt")
-region = Rect2(192, 176, 64, 16)
-
 [node name="主线任务列表" type="MarginContainer" unique_id=468046839]
 custom_minimum_size = Vector2(0, 800)
 size_flags_vertical = 3
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = -3
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1017524025]
 theme_type_variation = &"Inset"
-custom_minimum_size = Vector2(700, 0)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=343455144]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1817822498]
-custom_minimum_size = Vector2(0, 40)
+[node name="Empty" type="Label" parent="PanelContainer/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
-theme_override_font_sizes/font_size = 32
-text = "主线任务"
+size_flags_vertical = 3
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/Label2" unique_id=1975539376]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/Label2/HBoxContainer" unique_id=1955332804]
-custom_minimum_size = Vector2(350, 40)
-custom_maximum_size = Vector2(350, -1)
-layout_mode = 2
-offset_transform_enabled = true
-offset_transform_position = Vector2(57, 0)
-texture = SubResource("AtlasTexture_y1mnv")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="TextureRect2" type="TextureRect" parent="PanelContainer/VBoxContainer/Label2/HBoxContainer" unique_id=176347766]
-custom_minimum_size = Vector2(350, 40)
-custom_maximum_size = Vector2(350, -1)
-layout_mode = 2
-offset_transform_enabled = true
-offset_transform_position = Vector2(130, 0)
-texture = SubResource("AtlasTexture_y1mnv")
-expand_mode = 1
-stretch_mode = 4
-flip_h = true
+theme_override_font_sizes/font_size = 28
+text = "暂无主线任务"
 
 [node name="任务列表" type="MarginContainer" parent="PanelContainer/VBoxContainer" unique_id=15041634]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 10
@@ -72,4 +41,4 @@ horizontal_scroll_mode = 0
 [node name="TaskCardVBox" type="VBoxContainer" parent="PanelContainer/VBoxContainer/任务列表/ScrollContainer" unique_id=223920415]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16

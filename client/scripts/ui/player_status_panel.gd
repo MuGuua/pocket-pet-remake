@@ -260,14 +260,27 @@ func _hide_loading_overlay() -> void:
 		request_loading.hide_loading()
 
 
+## 仅展示快照进度，未提供上限时保留数字并隐藏进度条。
+func _set_progress(path: NodePath, current: int, maximum: int) -> void:
+	var bar: ProgressBar = battle_attributes_panel.get_node(path) as ProgressBar
+	bar.visible = maximum > 0
+	bar.max_value = maxi(maximum, 1)
+	bar.value = clampi(current, 0, int(bar.max_value))
+
+
 ## 刷新战斗属性分页，所有数值均来自服务端玩家快照。
 func _refresh_battle_attributes(player_snapshot: Dictionary) -> void:
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/等级/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["level"], "0"))
+	_set_progress(^"PanelContainer/VBoxContainer/生命/HBoxContainer/HpBar", int(player_snapshot.get("hp", 0)), int(player_snapshot.get("hp_max", 0)))
+	_set_progress(^"PanelContainer/VBoxContainer/精力/HBoxContainer/VigorBar", int(player_snapshot.get("vigor", 0)), int(player_snapshot.get("vigor_max", 0)))
+	var capped: bool = int(player_snapshot.get("level", 0)) >= 100
+	var total: int = _resolve_level_exp_required(player_snapshot) if int(player_snapshot.get("exp_to_next", 0)) > 0 else 0
+	_set_progress(^"PanelContainer/VBoxContainer/经验/HBoxContainer/ExperienceBar", 1 if capped else int(player_snapshot.get("exp", 0)), 1 if capped else total)
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/概览/等级/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["level"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/生命/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["hp"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/生命/HBoxContainer/Label4", _snapshot_text(player_snapshot, ["hp_max"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/精力/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["vigor"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/精力/HBoxContainer/Label4", _snapshot_text(player_snapshot, ["vigor_max"], "0"))
-	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/元素属性/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["element", "element_type", "element_name"], "无"))
+	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/概览/元素属性/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["element", "element_type", "element_name"], "无"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/经验/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["exp"], "0"))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/经验/HBoxContainer/Label3", _build_exp_suffix(player_snapshot))
 	_set_label_text(battle_attributes_panel, "PanelContainer/VBoxContainer/飞升/HBoxContainer/Label2", _snapshot_text(player_snapshot, ["fly", "fly_value", "ascension"], "0"))

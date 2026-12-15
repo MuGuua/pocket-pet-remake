@@ -65,9 +65,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -360.0
-offset_top = -558.0
+offset_top = -655.0
 offset_right = 360.0
-offset_bottom = 558.0
+offset_bottom = 655.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
@@ -145,7 +145,6 @@ vertical_alignment = 1
 
 [node name="PetLevel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/DisplayPanel/PanelContainer/VBoxContainer/PanelContainer/HBoxContainer" unique_id=1520792920]
 custom_minimum_size = Vector2(104, 48)
-custom_maximum_size = Vector2(40, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(1.0, 0.8549, 0.4392, 1)
 theme_override_font_sizes/font_size = 28
@@ -212,19 +211,20 @@ layout_mode = 2
 size_flags_vertical = 8
 
 [node name="DataPanel" type="MarginContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=435905459]
-custom_minimum_size = Vector2(720, 628)
-custom_maximum_size = Vector2(720, 628)
+theme_override_constants/margin_bottom = 18
+size_flags_vertical = 3
+custom_minimum_size = Vector2(720, 0)
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel" unique_id=1408329610]
+[node name="HBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel" unique_id=1408329610]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="宠物列表" type="PanelContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer" unique_id=1928187423]
+unique_name_in_owner = true
 theme_type_variation = &"Inset"
-custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/宠物列表" unique_id=2065318763]
@@ -235,10 +235,11 @@ theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 4
 
 [node name="GridContainer" type="GridContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/宠物列表/MarginContainer" unique_id=1655612917]
+size_flags_horizontal = 4
 layout_mode = 2
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
-columns = 2
+columns = 8
 
 [node name="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/宠物列表/MarginContainer/GridContainer" unique_id=1563053846 instance=ExtResource("3_2277l")]
 layout_mode = 2
@@ -264,12 +265,8 @@ layout_mode = 2
 [node name="Button8" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/宠物列表/MarginContainer/GridContainer" unique_id=1324694260 instance=ExtResource("3_2277l")]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/宠物列表" unique_id=128984331]
-custom_minimum_size = Vector2(80, 0)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="数据" type="PanelContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer" unique_id=1670865182]
+size_flags_vertical = 3
 theme_type_variation = &"Inset"
 layout_mode = 2
 size_flags_horizontal = 3
@@ -279,43 +276,47 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="数据按钮" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer" unique_id=1391191588]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
 [node name="基础属性" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/数据按钮" unique_id=1241695082]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 toggle_mode = true
 text = "基础属性"
 
 [node name="状态抗性" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/数据按钮" unique_id=1779687883]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 toggle_mode = true
 text = "状态抗性"
 
 [node name="技能资质" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/数据按钮" unique_id=2136072749]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 toggle_mode = true
 text = "技能资质"
 
 [node name="法宝装备" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/数据按钮" unique_id=35420835]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 toggle_mode = true
 text = "法宝装备"
 
 [node name="数据面板" type="PanelContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer" unique_id=1307747269]
+size_flags_vertical = 3
 theme_type_variation = &"Inset"
-custom_minimum_size = Vector2(520, 520)
-custom_maximum_size = Vector2(520, 520)
+custom_minimum_size = Vector2(0, 522)
 layout_mode = 2
 
 [node name="基础属性" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/数据面板" unique_id=1736326926 instance=ExtResource("6_xvjvq")]
@@ -350,44 +351,44 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="其他按钮" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer" unique_id=1199923089]
-custom_minimum_size = Vector2(0, 504)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="加点" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/其他按钮" unique_id=342836779]
+size_flags_horizontal = 3
 theme_type_variation = &"Primary"
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "加点"
 
 [node name="合成" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/其他按钮" unique_id=850778306]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "合成"
 
 [node name="彩绘" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/其他按钮" unique_id=65563070]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "彩绘"
 
 [node name="宝石" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/其他按钮" unique_id=871309419]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "宝石"
 
 [node name="放生" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/DataPanel/HBoxContainer/数据/VBoxContainer/其他按钮" unique_id=448279990]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "放生"
 
 [node name="RequestLoadingOverlay" parent="." unique_id=60160921 instance=ExtResource("11_loading")]

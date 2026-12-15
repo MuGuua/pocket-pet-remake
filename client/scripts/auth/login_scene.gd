@@ -56,13 +56,16 @@ func _ready() -> void:
 	_play_fade_in()
 	_append_log("登录页已就绪。")
 	_append_log("点击“登录并进入世界”后会自动完成 HTTP 登录和实时连接。")
-	_append_log("新账号可先选择男女形象后注册，注册成功后再登录。")
+	_select_mode(false)
 	_refresh_view()
 	if GameState.is_ws_authenticated:
 		call_deferred("_prepare_world_entry_and_enter_main")
 
 # 绑定登录页依赖的按钮、输入框、应用信号和全局状态信号。
 func _connect_signals() -> void:
+	%SignIn.pressed.connect(_select_mode.bind(false))
+	%SignUp.pressed.connect(_select_mode.bind(true))
+	%Diagnostics.toggled.connect(_toggle_diagnostics)
 	login_button.pressed.connect(_on_login_button_pressed)
 	register_button.pressed.connect(_on_register_button_pressed)
 	account_input.text_submitted.connect(_on_credentials_submitted)
@@ -129,7 +132,31 @@ func _setup_gender_options() -> void:
 
 # 处理输入框回车提交事件，并复用主登录入口。
 func _on_credentials_submitted(_value: String) -> void:
-	_on_login_button_pressed()
+	if register_button.visible:
+		confirm_password_input.grab_focus()
+	else:
+		_on_login_button_pressed()
+
+
+## 两个模式共用账号和密码，注册专属字段只在创建账号时显示。
+func _select_mode(registering: bool) -> void:
+	%SignIn.set_pressed_no_signal(not registering)
+	%SignUp.set_pressed_no_signal(registering)
+	%ConfirmPasswordLabel.visible = registering
+	confirm_password_input.visible = registering
+	%GenderLabel.visible = registering
+	gender_option_button.visible = registering
+	login_button.visible = not registering
+	register_button.visible = registering
+	_append_log("注册成功后将自动登录。" if registering else "新玩家请选择注册账号。")
+
+
+## 默认折叠连接信息，保留原有状态和错误提示链路。
+func _toggle_diagnostics(expanded: bool) -> void:
+	%Diagnostics.text = "连接详情  －" if expanded else "连接详情  ＋"
+	status_label.visible = expanded
+	scene_label.visible = expanded
+	player_label.visible = expanded
 
 # 注册确认密码框回车时，直接复用注册入口。
 func _on_register_credentials_submitted(_value: String) -> void:
@@ -226,8 +253,8 @@ func _on_kicked(reason: String) -> void:
 # 处理网络连接状态变化，并在错误态时恢复登录按钮。
 func _on_connection_state_changed(state: String) -> void:
 	_refresh_view()
-	_append_log("WebSocket 状态 -> %s" % state)
 	if state == "error":
+		_append_log("实时连接失败，请检查网络后重试。")
 		_set_login_busy(false)
 
 # 处理底层 WebSocket 关闭事件，并在登录中断时恢复可输入状态。
@@ -269,6 +296,8 @@ func _refresh_view() -> void:
 		dev_server_switcher.refresh_from_active_config()
 
 	login_button.text = "登录中..." if _login_flow_running else "登录并进入世界"
+	%SignIn.disabled = _login_flow_running
+	%SignUp.disabled = _login_flow_running
 	login_button.disabled = _login_flow_running
 	register_button.disabled = _login_flow_running
 	account_input.editable = not _login_flow_running

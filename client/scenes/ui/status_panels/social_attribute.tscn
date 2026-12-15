@@ -70,6 +70,7 @@ custom_minimum_size = Vector2(0, 930)
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1150654414]
+theme_override_constants/separation = 14
 layout_mode = 2
 
 [node name="家族" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1471503065]
@@ -78,7 +79,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/家族" unique_id=1700039694]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/家族/HBoxContainer" unique_id=495574063]
@@ -96,11 +97,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/家族/HBoxContainer" unique_id=205569179]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "所属家族："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/家族/HBoxContainer" unique_id=1759857943]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -112,7 +115,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/背包数量" unique_id=1028520790]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/背包数量/HBoxContainer" unique_id=1504531502]
@@ -130,11 +133,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/背包数量/HBoxContainer" unique_id=1792308969]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "背包数量："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/背包数量/HBoxContainer" unique_id=289968156]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -146,7 +151,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/人品值" unique_id=2123032773]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/人品值/HBoxContainer" unique_id=619074856]
@@ -164,11 +169,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/人品值/HBoxContainer" unique_id=1162285856]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "人品值："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/人品值/HBoxContainer" unique_id=1037454577]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -180,7 +187,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/活力值" unique_id=1389523515]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/活力值/HBoxContainer" unique_id=1465400158]
@@ -198,11 +205,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/活力值/HBoxContainer" unique_id=74478619]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "活力值："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/活力值/HBoxContainer" unique_id=1254051488]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -214,7 +223,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/战神积分" unique_id=823684407]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/战神积分/HBoxContainer" unique_id=225914339]
@@ -232,11 +241,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/战神积分/HBoxContainer" unique_id=851103864]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "战神积分："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/战神积分/HBoxContainer" unique_id=413251350]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -248,7 +259,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/战神高级积分" unique_id=1136954649]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/战神高级积分/HBoxContainer" unique_id=1512585144]
@@ -266,11 +277,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/战神高级积分/HBoxContainer" unique_id=1013641908]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "战神高级积分："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/战神高级积分/HBoxContainer" unique_id=250913460]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -282,7 +295,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/爱心值" unique_id=1869764037]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/爱心值/HBoxContainer" unique_id=1797305181]
@@ -300,11 +313,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/爱心值/HBoxContainer" unique_id=931444598]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "爱心值："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/爱心值/HBoxContainer" unique_id=1856437456]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -316,7 +331,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/人缘值" unique_id=1927359966]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/人缘值/HBoxContainer" unique_id=505283094]
@@ -334,11 +349,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/人缘值/HBoxContainer" unique_id=1714120173]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "人缘值："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/人缘值/HBoxContainer" unique_id=2117170642]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -350,7 +367,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/摆摊时长" unique_id=1704504766]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/摆摊时长/HBoxContainer" unique_id=1711456598]
@@ -368,11 +385,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/摆摊时长/HBoxContainer" unique_id=279394375]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "摆摊时长："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/摆摊时长/HBoxContainer" unique_id=1787467655]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -384,7 +403,7 @@ custom_minimum_size = Vector2(638, 0)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/掌握配方" unique_id=1512193699]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="PanelContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/掌握配方/HBoxContainer" unique_id=214541635]
@@ -402,11 +421,13 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/掌握配方/HBoxContainer" unique_id=1479471851]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "掌握配方："
 
 [node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/掌握配方/HBoxContainer" unique_id=301839358]
+theme_override_colors/font_color = Color(1, 0.925, 0.69, 1)
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
