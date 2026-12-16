@@ -1,0 +1,800 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bag/warehouse_panel.gd" id="1_bagpanel"]
+[ext_resource type="PackedScene" uid="uid://cy7ymccdw2m71" path="res://scenes/ui/slot.tscn" id="3_jctgi"]
+[ext_resource type="PackedScene" uid="uid://0e8cp83ufu4f" path="res://scenes/ui/common/模糊背景.tscn" id="5_blur"]
+[ext_resource type="PackedScene" uid="uid://bsg5ckqad6i2w" path="res://scenes/ui/common/panel_close_button.tscn" id="6_close_button"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.012, 0.016, 0.012, 0.68)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84705883, 0.69411767, 0.42745098, 0.8509804)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.4509804)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84705883, 0.69411767, 0.42745098, 0.3019608)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.101960786, 0.12941177, 0.20392157, 0.9019608)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84705883, 0.69411767, 0.42745098, 0.4509804)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.14509805, 0.18431373, 0.27450982, 0.9490196)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84705883, 0.69411767, 0.42745098, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.84705883, 0.69411767, 0.42745098, 0.2509804)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9490196, 0.82745099, 0.56078434, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08627451, 0.10980392, 0.16470589, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84705883, 0.69411767, 0.42745098, 0.2)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84705883, 0.69411767, 0.42745098, 0.34901962)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_flat"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_group"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_pqt6d"]
+load_path = "res://.godot/imported/菜单图标2.png-229490cc21129c3f9a6834380b32910e.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eodj5"]
+atlas = SubResource("CompressedTexture2D_pqt6d")
+region = Rect2(126, 0, 18, 18)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_kk56t"]
+load_path = "res://.godot/imported/spritesheet-32px.png-c126c2c8b989c9c4e412699c64d2bf71.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fw8hn"]
+atlas = SubResource("CompressedTexture2D_kk56t")
+region = Rect2(68, 68, 22, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hswpw"]
+atlas = SubResource("CompressedTexture2D_kk56t")
+region = Rect2(164, 133, 22, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ixas5"]
+atlas = SubResource("CompressedTexture2D_kk56t")
+region = Rect2(196, 102, 22, 22)
+
+[node name="WarehousePanel" type="CanvasLayer" unique_id=700000001]
+visible = false
+script = ExtResource("1_bagpanel")
+
+[node name="ColorRect" parent="." instance=ExtResource("5_blur") unique_id=700000002]
+material = null
+color = Color(0, 0, 0, 0)
+
+[node name="RootPanel" type="PanelContainer" parent="." unique_id=700000003]
+custom_minimum_size = Vector2(736, 1280)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -368.0
+offset_top = -640.0
+offset_right = 368.0
+offset_bottom = 640.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel" unique_id=700000004]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootPanel/MarginContainer" unique_id=700000005]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer" unique_id=700000006]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 76)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/Title" unique_id=700000007]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Control" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000008]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+
+[node name="Line" type="ColorRect" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000009]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 2)
+size_flags_vertical = 4
+color = Color(0.84705883, 0.69411767, 0.42745098, 0.65)
+
+[node name="DiamondWrap" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000010]
+size_flags_horizontal = 3
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_vertical = 4
+
+[node name="Diamond" type="ColorRect" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer/DiamondWrap" unique_id=700000011]
+layout_mode = 1
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 5.0
+offset_bottom = 5.0
+rotation = 0.7853982
+pivot_offset = Vector2(5, 5)
+color = Color(0.84705883, 0.69411767, 0.42745098, 0.9)
+
+[node name="Label" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000012]
+text_overrun_behavior = 3
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 34
+text = "仓库"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line2" type="ColorRect" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000013]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 2)
+size_flags_vertical = 4
+color = Color(0.84705883, 0.69411767, 0.42745098, 0.65)
+
+[node name="DiamondWrap2" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000014]
+size_flags_horizontal = 3
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_vertical = 4
+
+[node name="Diamond2" type="ColorRect" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer/DiamondWrap2" unique_id=700000015]
+layout_mode = 1
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 5.0
+offset_bottom = 5.0
+rotation = 0.7853982
+pivot_offset = Vector2(5, 5)
+color = Color(0.84705883, 0.69411767, 0.42745098, 0.9)
+
+[node name="Control2" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" unique_id=700000016]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" parent="RootPanel/MarginContainer/VBoxContainer/Title/HBoxContainer" instance=ExtResource("6_close_button") unique_id=700000017]
+custom_minimum_size = Vector2(88, 88)
+custom_maximum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="WarehouseSection" type="VBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer" unique_id=700000018]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PanelContainer" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection" unique_id=700000019]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer" unique_id=700000020]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer" unique_id=700000021]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 46)
+theme_override_constants/separation = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/Header" unique_id=700000022]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/Header/MarginContainer" unique_id=700000023]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 40)
+custom_maximum_size = Vector2(40, 40)
+texture = SubResource("AtlasTexture_eodj5")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="WarehouseCapacityLabel" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/Header" unique_id=700000024]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 24
+text = "仓库 0/0"
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/Header" unique_id=700000025]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84705883, 0.69411767, 0.42745098, 0.65)
+theme_override_font_sizes/font_size = 17
+text = "点击物品可存入或取出"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer" unique_id=700000026]
+layout_mode = 2
+theme_override_constants/margin_top = 2
+
+[node name="WarehouseGrid" type="GridContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer" unique_id=700000027]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 7
+theme_override_constants/v_separation = 7
+columns = 7
+
+[node name="Slot" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000028]
+layout_mode = 2
+
+[node name="Slot2" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000029]
+layout_mode = 2
+
+[node name="Slot3" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000030]
+layout_mode = 2
+
+[node name="Slot4" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000031]
+layout_mode = 2
+
+[node name="Slot5" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000032]
+layout_mode = 2
+
+[node name="Slot6" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000033]
+layout_mode = 2
+
+[node name="Slot7" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000034]
+layout_mode = 2
+
+[node name="Slot8" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000035]
+layout_mode = 2
+
+[node name="Slot9" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000036]
+layout_mode = 2
+
+[node name="Slot10" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000037]
+layout_mode = 2
+
+[node name="Slot11" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000038]
+layout_mode = 2
+
+[node name="Slot12" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000039]
+layout_mode = 2
+
+[node name="Slot13" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000040]
+layout_mode = 2
+
+[node name="Slot14" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000041]
+layout_mode = 2
+
+[node name="Slot15" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000042]
+layout_mode = 2
+
+[node name="Slot16" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000043]
+layout_mode = 2
+
+[node name="Slot17" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000044]
+layout_mode = 2
+
+[node name="Slot18" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000045]
+layout_mode = 2
+
+[node name="Slot19" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000046]
+layout_mode = 2
+
+[node name="Slot20" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000047]
+layout_mode = 2
+
+[node name="Slot21" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000048]
+layout_mode = 2
+
+[node name="Slot22" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000049]
+layout_mode = 2
+
+[node name="Slot23" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000050]
+layout_mode = 2
+
+[node name="Slot24" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000051]
+layout_mode = 2
+
+[node name="Slot25" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000052]
+layout_mode = 2
+
+[node name="Slot26" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000053]
+layout_mode = 2
+
+[node name="Slot27" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000054]
+layout_mode = 2
+
+[node name="Slot28" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/PanelContainer/VBoxContainer/MarginContainer/WarehouseGrid" instance=ExtResource("3_jctgi") unique_id=700000055]
+layout_mode = 2
+
+[node name="Pager" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection" unique_id=700000056]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="WarehousePrevButton" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/Pager" unique_id=700000057]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 88)
+theme_override_colors/font_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+text = "<"
+
+[node name="PanelContainer" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/Pager" unique_id=700000058]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 88)
+theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+
+[node name="WarehousePageLabel" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/Pager/PanelContainer" unique_id=700000059]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 24
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WarehouseNextButton" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/WarehouseSection/Pager" unique_id=700000060]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 88)
+theme_override_colors/font_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+text = ">"
+
+[node name="Property" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer" unique_id=700000061]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property" unique_id=700000062]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PanelContainer" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer" unique_id=700000063]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_group")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/PanelContainer" unique_id=700000064]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/PanelContainer/HBoxContainer" unique_id=700000065]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/PanelContainer/HBoxContainer/MarginContainer" unique_id=700000066]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 34)
+custom_maximum_size = Vector2(34, 34)
+texture = SubResource("AtlasTexture_eodj5")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/PanelContainer/HBoxContainer" unique_id=700000067]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 0)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 28
+text = "0/0"
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer" unique_id=700000068]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer" unique_id=700000069]
+layout_mode = 2
+
+[node name="PanelContainer2" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer" unique_id=700000070]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_group")
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2" unique_id=700000071]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GoldCoin" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000072]
+layout_mode = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/GoldCoin" unique_id=700000073]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/GoldCoin/CenterContainer" unique_id=700000074]
+layout_mode = 2
+custom_minimum_size = Vector2(30, 30)
+custom_maximum_size = Vector2(30, 30)
+texture = SubResource("AtlasTexture_fw8hn")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="GoldCoinAmount" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000075]
+layout_mode = 2
+custom_minimum_size = Vector2(74, 0)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+vertical_alignment = 1
+
+[node name="Separator" type="ColorRect" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000076]
+layout_mode = 2
+custom_minimum_size = Vector2(1, 26)
+size_flags_vertical = 4
+color = Color(0.84705883, 0.69411767, 0.42745098, 0.35)
+
+[node name="SilverCoin" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000077]
+layout_mode = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/SilverCoin" unique_id=700000078]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/SilverCoin/CenterContainer" unique_id=700000079]
+layout_mode = 2
+custom_minimum_size = Vector2(30, 30)
+custom_maximum_size = Vector2(30, 30)
+texture = SubResource("AtlasTexture_hswpw")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="SilverCoinAmount" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000080]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 0)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+vertical_alignment = 1
+
+[node name="Separator2" type="ColorRect" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000081]
+layout_mode = 2
+custom_minimum_size = Vector2(1, 26)
+size_flags_vertical = 4
+color = Color(0.84705883, 0.69411767, 0.42745098, 0.35)
+
+[node name="CopperCoin" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000082]
+layout_mode = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/CopperCoin" unique_id=700000083]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2/CopperCoin/CenterContainer" unique_id=700000084]
+layout_mode = 2
+custom_minimum_size = Vector2(30, 30)
+custom_maximum_size = Vector2(30, 30)
+texture = SubResource("AtlasTexture_ixas5")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="CopperCoinAmount" type="Label" parent="RootPanel/MarginContainer/VBoxContainer/Property/HBoxContainer/MarginContainer/PanelContainer2/HBoxContainer2" unique_id=700000085]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 0)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+vertical_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer" unique_id=700000086]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer" unique_id=700000087]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer" unique_id=700000088]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer" unique_id=700000089]
+layout_mode = 2
+theme_override_constants/margin_top = 2
+
+[node name="GridContainer" type="GridContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer" unique_id=700000090]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 7
+theme_override_constants/v_separation = 7
+columns = 7
+
+[node name="Slot" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000091]
+layout_mode = 2
+
+[node name="Slot2" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000092]
+layout_mode = 2
+
+[node name="Slot3" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000093]
+layout_mode = 2
+
+[node name="Slot4" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000094]
+layout_mode = 2
+
+[node name="Slot5" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000095]
+layout_mode = 2
+
+[node name="Slot6" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000096]
+layout_mode = 2
+
+[node name="Slot7" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000097]
+layout_mode = 2
+
+[node name="Slot8" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000098]
+layout_mode = 2
+
+[node name="Slot9" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000099]
+layout_mode = 2
+
+[node name="Slot10" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000100]
+layout_mode = 2
+
+[node name="Slot11" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000101]
+layout_mode = 2
+
+[node name="Slot12" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000102]
+layout_mode = 2
+
+[node name="Slot13" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000103]
+layout_mode = 2
+
+[node name="Slot14" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000104]
+layout_mode = 2
+
+[node name="Slot15" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000105]
+layout_mode = 2
+
+[node name="Slot16" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000106]
+layout_mode = 2
+
+[node name="Slot17" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000107]
+layout_mode = 2
+
+[node name="Slot18" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000108]
+layout_mode = 2
+
+[node name="Slot19" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000109]
+layout_mode = 2
+
+[node name="Slot20" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000110]
+layout_mode = 2
+
+[node name="Slot21" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000111]
+layout_mode = 2
+
+[node name="Slot22" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000112]
+layout_mode = 2
+
+[node name="Slot23" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000113]
+layout_mode = 2
+
+[node name="Slot24" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000114]
+layout_mode = 2
+
+[node name="Slot25" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000115]
+layout_mode = 2
+
+[node name="Slot26" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000116]
+layout_mode = 2
+
+[node name="Slot27" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000117]
+layout_mode = 2
+
+[node name="Slot28" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer/GridContainer" instance=ExtResource("3_jctgi") unique_id=700000118]
+layout_mode = 2
+
+[node name="MarginContainer2" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer" unique_id=700000119]
+layout_mode = 2
+theme_override_constants/margin_top = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2" unique_id=700000120]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_group")
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer" unique_id=700000121]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer" unique_id=700000122]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=700000123]
+layout_mode = 2
+custom_minimum_size = Vector2(92, 88)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_colors/font_pressed_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_colors/font_hover_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+toggle_mode = true
+text = "全部"
+
+[node name="Button2" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=700000124]
+layout_mode = 2
+custom_minimum_size = Vector2(92, 88)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_colors/font_pressed_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_colors/font_hover_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+toggle_mode = true
+text = "装备"
+
+[node name="Button3" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=700000125]
+layout_mode = 2
+custom_minimum_size = Vector2(92, 88)
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_colors/font_pressed_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_colors/font_hover_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+toggle_mode = true
+text = "其他"
+
+[node name="Control" type="Control" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=700000126]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer" unique_id=700000127]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer/MarginContainer" unique_id=700000128]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Button4" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer/MarginContainer/HBoxContainer" unique_id=700000129]
+layout_mode = 2
+custom_minimum_size = Vector2(88, 88)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+text = "<"
+
+[node name="PanelContainer" type="PanelContainer" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer/MarginContainer/HBoxContainer" unique_id=700000130]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 88)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+
+[node name="PageInput" type="LineEdit" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer/MarginContainer/HBoxContainer/PanelContainer" unique_id=700000131]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_colors/font_uneditable_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_colors/caret_color = Color(0.94509804, 0.8980392, 0.8039216, 1)
+theme_override_colors/selection_color = Color(0.54509807, 0.48235294, 0.39607844, 0.6)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_flat")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_flat")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+alignment = 1
+max_length = 3
+flat = true
+caret_blink = true
+
+[node name="Button5" type="Button" parent="RootPanel/MarginContainer/VBoxContainer/MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/HBoxContainer/MarginContainer/HBoxContainer" unique_id=700000132]
+layout_mode = 2
+custom_minimum_size = Vector2(88, 88)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.84705883, 0.69411767, 0.42745098, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_flat")
+text = ">"

@@ -32,6 +32,19 @@ const DEFAULT_BATTLE_SKILL_VISUAL_ID: String = "slash"
 ## 是否打印背包完整 JSON 载荷；默认关闭，避免 BAG_LIST_RESP 物品较多时刷爆 Godot 输出窗口。
 const ENABLE_VERBOSE_BAG_PAYLOAD_LOGS: bool = false
 
+## 每类诊断最多保留最近 64 次；等待中的诊断最多 128 条，不保留请求载荷。
+const REQUEST_TIMING_SAMPLE_LIMIT: int = 64
+const REQUEST_TIMING_PENDING_LIMIT: int = 128
+## 30 秒以上的回包不进入近期耗时分布；该期限不改变业务请求的等待规则。
+const REQUEST_TIMING_EXPIRY_US: int = 30000000
+## 仅诊断的发送时间表，按真实 seq 关联，不参与业务请求完成判断。
+var _request_timing_pending: Dictionary = {}
+## 按请求命令保存有界耗时样本，单位为单调时钟微秒。
+var _request_timing_samples: Dictionary = {}
+## 仅待上报的诊断样本，最多 32 条；随既有心跳发送，不保存请求载荷或身份标识。
+var _request_timing_upload: Array[Dictionary] = []
+
+
 # 标记当前单例是否已经完成初始化绑定。
 var _bootstrapped: bool = false
 # 生成战斗类操作标识时使用的自增计数器。
@@ -214,9 +227,14 @@ func enter_world() -> int:
 func refresh_player_status() -> int:
     return _send_command(CommandIds.PLAYER_PROFILE_REQ, {})
 
-# 请求刷新当前玩家的宠物列表摘要；完整属性由单只宠物详情请求拉取。
-func request_pet_list() -> int:
-    return _send_command(CommandIds.PET_LIST_REQ, {})
+## 刷新宠物摘要；打开面板可合并所选宠物详情，普通 HUD 刷新保持轻量请求。
+## include_selected_detail 控制是否合并详情；selected_pet_uid 是优先选择的自有宠物标识。
+func request_pet_list(include_selected_detail: bool = false, selected_pet_uid: int = 0) -> int:
+    var payload: Dictionary = {}
+    if include_selected_detail:
+        payload["include_selected_detail"] = true
+        payload["selected_pet_uid"] = maxi(selected_pet_uid, 0)
+    return _send_command(CommandIds.PET_LIST_REQ, payload)
 
 # 提交玩家属性点分配请求。
 func request_allocate_attr_points(strength: int = 0, vitality: int = 0, agility: int = 0, mind: int = 0) -> int:
@@ -429,6 +447,11 @@ func submit_quest(quest_id: int, npc_id: int = 0) -> int:
 func track_quest(quest_id: int) -> int:
     return _send_command(CommandIds.QUEST_TRACK_REQ, {"quest_id": quest_id})
 
+## 向服务端提交放弃任务请求；能否放弃完全由服务端按任务模板与当前状态判定。
+## quest_id 为要放弃的任务 ID，返回请求序列号供 UI 等待回包。
+func abandon_quest(quest_id: int) -> int:
+    return _send_command(CommandIds.QUEST_ABANDON_REQ, {"quest_id": quest_id})
+
 ## 通知服务端指定场景剧情已经播放完毕，由服务端落库剧情 flag 并执行任务/NPC 解锁。
 func ack_scene_trigger(trigger_code: String) -> int:
     return _send_command(CommandIds.SCENE_TRIGGER_ACK_REQ, {"trigger_code": trigger_code})
@@ -518,6 +541,20 @@ func request_buy_item(shop_id: int, item_id: int, quantity: int = 1) -> int:
         }
     )
 
+## 向服务端提交背包物品出售请求；shop_id 为附近商店 NPC 的 entity_id。
+## slot_index 与 item_id 共同标识要卖的格子，服务端会校验两者一致，防止旧快照误卖其它物品。
+## 返回请求序列号，供带 loading 的 UI 等待回包。
+func request_sell_item(shop_id: int, slot_index: int, item_id: int, quantity: int = 1) -> int:
+    return _send_command(
+        CommandIds.SELL_ITEM_REQ,
+        {
+            "shop_id": shop_id,
+            "slot_index": slot_index,
+            "item_id": item_id,
+            "quantity": quantity,
+        }
+    )
+
 # 向服务端发起一次单人 PVP 挑战请求。
 func request_pvp_challenge(target_player_id: int) -> void:
     _send_command(
@@ -590,6 +627,7 @@ func _on_dev_message_received(cmd: int, seq: int, _code: int, payload: Dictionar
         if cmd == CommandIds.WS_AUTH_RESP and str(payload.get("session_id", "")).is_empty():
             _login_ws_error = "实时鉴权响应缺少会话信息"
             return
+    var dispatch_started_us: int = Time.get_ticks_usec()
     if CommandIds.should_log_result(cmd):
         _emit_server_result_log(cmd, _format_ws_result_log(cmd, payload))
         _log_battle_payload_debug(cmd, payload)
@@ -598,14 +636,19 @@ func _on_dev_message_received(cmd: int, seq: int, _code: int, payload: Dictionar
     # 登录页发起的 ENTER_WORLD_RESP 只需要唤醒 request_finished，主场景尚未注册世界处理器时不应刷 warning。
     if MessageRouter.has_handler(cmd) or _request_cmd_for_response(cmd) == 0:
         MessageRouter.route_message(cmd, payload)
+    _finish_request_timing(cmd, seq, _code, dispatch_started_us)
     _resolve_request_completion(cmd, seq, _code, payload)
 
 # 底层 WebSocket 建连成功后自动发起业务鉴权。
 func _on_websocket_opened() -> void:
+    _request_timing_pending.clear()
+    _request_timing_upload.clear()
     authenticate_ws()
 
 # 底层 WebSocket 关闭后同步清空鉴权状态。
 func _on_websocket_closed(_code: int, _reason: String) -> void:
+    _request_timing_pending.clear()
+    _request_timing_upload.clear()
     NetClient.set_authenticated(false)
     if _ws_login_running:
         if _login_ws_error.is_empty():
@@ -719,8 +762,10 @@ func _emit_server_result_log(_cmd: int, _message: String) -> void:
 # 包装全部由 App 发起的 WebSocket 请求，统一补充发送日志，便于核对
 # 客户端按钮是否真的触发了服务端权威链路。
 func _send_command(cmd: int, payload: Dictionary) -> int:
-    var seq := NetClient.send_command(cmd, payload)
+    var sent_us: int = Time.get_ticks_usec()
+    var seq: int = NetClient.send_command(cmd, payload)
     if seq > 0:
+        _begin_request_timing(cmd, seq, sent_us)
         _pending_request_cmds_by_seq[seq] = cmd
         var seqs_variant: Variant = _pending_request_seqs_by_cmd.get(cmd, [])
         var seqs: Array = seqs_variant if seqs_variant is Array else []
@@ -824,6 +869,8 @@ func _request_cmd_for_response(response_cmd: int) -> int:
             return CommandIds.WALLET_QUERY_REQ
         CommandIds.BUY_ITEM_RESP:
             return CommandIds.BUY_ITEM_REQ
+        CommandIds.SELL_ITEM_RESP:
+            return CommandIds.SELL_ITEM_REQ
         CommandIds.QUEST_LIST_RESP:
             return CommandIds.QUEST_LIST_REQ
         CommandIds.QUEST_ACCEPT_RESP:
@@ -832,6 +879,8 @@ func _request_cmd_for_response(response_cmd: int) -> int:
             return CommandIds.QUEST_SUBMIT_REQ
         CommandIds.QUEST_TRACK_RESP:
             return CommandIds.QUEST_TRACK_REQ
+        CommandIds.QUEST_ABANDON_RESP:
+            return CommandIds.QUEST_ABANDON_REQ
         CommandIds.SCENE_TRIGGER_ACK_RESP:
             return CommandIds.SCENE_TRIGGER_ACK_REQ
         _:
@@ -1043,3 +1092,105 @@ func _take_battle_op_id() -> int:
     if _next_battle_op_id > 0x7FFFFFFF:
         _next_battle_op_id = 1
     return op_id
+
+
+## 仅观测主要数据面板与 NPC 菜单，不对高频移动或心跳逐包记录。
+## cmd 是请求命令；返回该命令是否需要进入有界诊断采样。
+func _is_timed_request(cmd: int) -> bool:
+    return cmd in [CommandIds.BAG_LIST_REQ, CommandIds.PET_LIST_REQ, CommandIds.PET_SKILL_DETAIL_REQ, CommandIds.PLAYER_PROFILE_REQ, CommandIds.PLAYER_EQUIPMENT_LIST_REQ, CommandIds.NPC_MENU_REQ, CommandIds.ENTER_WORLD_REQ]
+
+
+## 保存指定 cmd、seq 的单调发送时刻 sent_us；丢弃过期诊断，不操作业务等待表。
+func _begin_request_timing(cmd: int, seq: int, sent_us: int) -> void:
+    if not _is_timed_request(cmd):
+        return
+    _prune_request_timing_pending(sent_us)
+    while _request_timing_pending.size() >= REQUEST_TIMING_PENDING_LIMIT:
+        _request_timing_pending.erase(_request_timing_pending.keys()[0])
+    _request_timing_pending[seq] = {"cmd": cmd, "sent_us": sent_us}
+
+
+## response_cmd、seq、code 来自回包；dispatch_started_us 是进入路由前的单调时刻。
+## 响应等待包含收发排队、服务端和网络，不等同于纯网络 RTT；分发不包含后续绘制。
+func _finish_request_timing(response_cmd: int, seq: int, code: int, dispatch_started_us: int) -> void:
+    if seq <= 0 or not _request_timing_pending.has(seq):
+        return
+    var entry: Dictionary = _request_timing_pending[seq]
+    var request_cmd: int = int(entry.get("cmd", 0))
+    if response_cmd != CommandIds.ERROR_PUSH and _request_cmd_for_response(response_cmd) != request_cmd:
+        return
+    _request_timing_pending.erase(seq)
+    var completed_us: int = Time.get_ticks_usec()
+    var sent_us: int = int(entry.get("sent_us", completed_us))
+    var total_us: int = maxi(completed_us - sent_us, 0)
+    if total_us > REQUEST_TIMING_EXPIRY_US:
+        _queue_request_timing_timeout(request_cmd)
+        return
+    var sample: Dictionary = {
+        "seq": seq,
+        "response_cmd": response_cmd,
+        "succeeded": code == 0,
+        "response_us": maxi(dispatch_started_us - sent_us, 0),
+        "dispatch_us": maxi(completed_us - dispatch_started_us, 0),
+        "total_us": total_us,
+    }
+    var samples: Array = _request_timing_samples.get(request_cmd, [])
+    samples.append(sample)
+    if samples.size() > REQUEST_TIMING_SAMPLE_LIMIT:
+        samples.pop_front()
+    _request_timing_samples[request_cmd] = samples
+    _request_timing_upload.append({
+        "cmd": request_cmd,
+        "total_us": total_us,
+        "response_us": int(sample["response_us"]),
+        "dispatch_us": int(sample["dispatch_us"]),
+        "succeeded": bool(sample["succeeded"]),
+    })
+    if _request_timing_upload.size() > 32:
+        _request_timing_upload.pop_front()
+
+    if total_us >= 500000:
+        print("[request-timing] cmd=%d seq=%d response_us=%d dispatch_us=%d total_us=%d succeeded=%s" % [request_cmd, seq, sample["response_us"], sample["dispatch_us"], total_us, str(sample["succeeded"])])
+
+
+## 返回 cmd 最近样本的 P50/P95 与最后一条诊断副本，未采样时返回空字典。
+## 所有 *_us 均为整数微秒；统计只按需计算，不在每个回包中排序。
+func get_request_timing_stats(cmd: int) -> Dictionary:
+    var samples: Array = _request_timing_samples.get(cmd, [])
+    if samples.is_empty():
+        return {}
+    var totals: Array[int] = []
+    for sample: Dictionary in samples:
+        totals.append(int(sample.get("total_us", 0)))
+    totals.sort()
+    return {
+        "sample_count": totals.size(),
+        "p50_us": totals[ceili(float(totals.size()) * 0.5) - 1],
+        "p95_us": totals[ceili(float(totals.size()) * 0.95) - 1],
+        "last": (samples.back() as Dictionary).duplicate(true),
+    }
+
+
+## 取走待上报诊断样本的副本，返回最多 32 条原始整数耗时；断线或丢包不会重试业务请求。
+func take_request_timing_upload() -> Array[Dictionary]:
+    _prune_request_timing_pending(Time.get_ticks_usec())
+    ## 上报与本地窗口分开，避免重复把历史统计送入服务端分位窗口。
+    var result: Array[Dictionary] = _request_timing_upload.duplicate(true)
+    _request_timing_upload.clear()
+    return result
+
+
+## now_us 是本机单调时钟；超过诊断期限只计数，不改变 loading、业务等待或重试规则。
+func _prune_request_timing_pending(now_us: int) -> void:
+    for pending_seq: Variant in _request_timing_pending.keys():
+        ## 每个过期请求只移出诊断表一次，下一次心跳不重复累计。
+        var entry: Dictionary = _request_timing_pending[pending_seq]
+        if now_us - int(entry.get("sent_us", 0)) > REQUEST_TIMING_EXPIRY_US:
+            _request_timing_pending.erase(pending_seq)
+            _queue_request_timing_timeout(int(entry.get("cmd", 0)))
+
+## cmd 是被诊断的命令号；超时单列事件，不把截断值混进已完成请求的耗时分位。
+func _queue_request_timing_timeout(cmd: int) -> void:
+    _request_timing_upload.append({"cmd": cmd, "total_us": REQUEST_TIMING_EXPIRY_US, "response_us": REQUEST_TIMING_EXPIRY_US, "dispatch_us": 0, "succeeded": false, "timed_out": true})
+    if _request_timing_upload.size() > 32:
+        _request_timing_upload.pop_front()

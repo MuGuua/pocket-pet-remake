@@ -1,5 +1,9 @@
 # 最新变更记录
 
+## 2026-12-16 像素冒险分支同步主线
+
+同步主线至 `f1764fb9`，接入仓库存取、商店出售、任务放弃和网络计时。保留像素界面与登录重试，取消宠物技能面板导致布局反复计算的固定尺寸上限。
+
 ## 2026-12-16 首次登录的实时连接与鉴权重试
 
 登录页在 HTTP 登录成功后最多尝试 3 轮 WebSocket 建连及鉴权，每轮限时 10 秒，失败后等待 1 秒。建连失败复用令牌，鉴权发出后下一轮先单次换票。仅最终失败解除忙碌并展示错误。切服、离开登录页和被踢下线时取消等待中的重试。
@@ -34,6 +38,391 @@
 - 行囊保持每页 28 格，按 7 列排列。物品格通过主题表达空格、可用和选中状态。保留装备区域、物品说明、数量角标、强化及损坏标识。
 - 商店标题读取实际标题节点，商品列表独立滚动，保留服务端的物品 ID 和铜币报价。没有新增商店或仓库快捷权限。
 - 未修改服务端、协议、数据库、地图及图标资源。
+## 2026-11-06：补充天赋说明素材版本管理
+
+- 按用户明确要求提交 `client/asset/天赋说明/` 的 49 张原始 PNG 和配套 Godot 导入配置；文件签名、配置配对及源路径校验通过。无运行时代码、协议或数据库变更。
+
+## 2026-11-06：补齐快照版本与跨实例世界广播代码
+
+- 迁移 132 增加十二个源表的事务失效触发器及个人/公共源版本，正式快照仓储改为版本未变只读判定；重建、发布标记原子提交，同玩家并发去重，源在计算中变化则回滚重试。纯位置写回不失效，装备实例变化定向失效佩戴者；正式启动检测迁移与触发器是否完整。
+- 迁移 133 增加默认关闭的跨实例世界广播配置。复用 Redis Streams（20000 条）和每实例 256 条发布队列，独立游标/连续序号检测漏消息，ConnID 租约防旧连接事件，按本机活跃场景补齐/清理远端节点；已有全场景和 AOI 事件契约不变。
+- 后台扩展既有配置卡，区分数据库/当前进程开关，省略新字段的旧 PUT 保留现值；失败恢复指标提供中文名称。Godot 协议、战斗结算与依赖保持兼容。
+- 真实 PG 并发/回滚/源变化、Redis 双游标/缺口、双独立 WS 实例全场景/AOI 的移动/跨格/停步/断开，以及旧连接/租约/远端转本机边界回归通过。全后端 race、vet、后台构建及 diff 检查通过，新增真实依赖关键链路重复三轮通过；详细验证与未验收范围见最新任务总结。
+- 正式 SQL 仍由用户执行，先迁移 131→132→133 再更新服务。当前只完成世界实体跨实例展示，不扩展战斗/PVP/会话归属，不替代真机、公网及长期容量验收；未自动部署或 git 提交。
+
+## 2026-11-06：剩余延迟优化合并批次
+
+- 世界编排、人物档案与宠物读取去掉同一请求内的重复快照刷新；规范容器只读快判，脏堆叠原事务整理和精确计数不变。
+- 新增有界 SQL/Redis/WS/移动写回观测与后台运行指标，支持中文/标识检索、单位筛选与更新时间。客户端诊断通过现有心跳上传，数量/范围/命令受限，诊断超时不改变业务结果。
+- 迁移 `131_world_aoi_config.sql` 提供默认关闭、重启生效的网格配置；后台沿用现有世界配置权限。新增本进程双向可见图和 Redis 场景 ConnID 租约，覆盖切图、重连、跨格、外观和断开；Redis 索引共享不等同跨实例消息广播。
+- 移动权威状态缺失触发原重连恢复，客户端修复摘要接收时钟与真实采样时钟切换。100 人持续压测发现旧 64 帧容量不足后改为 256 帧有界 FIFO，指标使用分片环槽；广播读取连接接口，避免完整会话副本分配，保留原隔离/错误语义。
+- 本机真实 PG/Redis 故障与容器重启恢复、Godot 诊断/弱网回归及多人数完整链路短测通过；最新全场景/AOI 12 组广播回归通过。100 人 30 秒修正后两轮通过（P95 约 307ms/29ms，波动明显），不宣称公网延迟、真机或长期稳定性已验收；最终检验结果见任务总结和移动清单。
+- 最后移除广播完整会话分配后，第三轮 100 人 30 秒通过，P95 9.117ms，全部位置/版本落库。全后端 race、vet、后台构建与两项 Godot headless 回归通过；保留前两轮波动记录，不承诺实际部署延迟。
+- 部署前须由维护者先执行迁移 131；未触碰正式库或服务，无新增依赖，未自动提交。建议按 runtime / ops / AOI / recovery / WS / tests 六个职责拆分提交，具体信息见任务总结。
+
+
+## 2026-11-06 单实体进场广播避免整场景摘要读取
+
+- 任务总结：消除进入通知中“读取全场景玩家及首只宠物 → 只取进入者一条”的无关数据处理；同屏接收者数量仍由现有场景索引决定。
+- `backend/server/internal/transport/ws/world_handler.go` 单人进入广播传入 `[]uint64{playerID}` 复用现有领域/仓储轻量摘要与转换，不扩大字段、接口或 SQL。场景里其他玩家只作为广播接收者，不参与该次摘要/宠物查询；世界完整快照及切图双向补齐流程仍按真实需要批量读取全名单。重复同场景登记不会重复触发查询。
+- `world_entry_summary_test.go` 通过真实领域服务和会话广播检查 20/50/100 名旁观者时两类仓储请求均只有进入者；逐字段核对角色身份、位置、等级、经验、生命/精力/法力、外观与跟随宠物，校验排除自身与其他地图、断开后重进读取最新源值，以及人物缺失/错误、宠物错误和无宠物服务的兼容行为。完整档案/战斗路径不应被测试仓储调用。
+- 最小受影响入口测试、`go test -race ./server/internal/transport/ws`、`go test ./server/...` 与 diff 检查通过。未新增或执行数据库迁移，不连接正式数据库；原 SQL/仓储未改动，此轮未额外执行隔离 SQL 测试。未测线上操作耗时，查询次数仍为现有的一组玩家/宠物查询，不宣称按人数等比例缩短延迟。
+- 更新 architecture、移动优化计划与任务总结；无客户端、协议、依赖或持久化变化，仅需部署后端。修改前备份 `/tmp/pocket-before-entry-summary-20261106.tar.gz`。
+- 建议 commit：`perf(world): read only the entering entity for presence broadcasts`。
+
+## 2026-11-06 协议封包分配与客户端 CRC32 查表优化
+
+- 任务总结：优先减少所有消息共有的编解码开销，降低服务端临时分配和客户端主线程校验成本，保留原 26 字节大端包头、JSON、CRC32/IEEE 和新旧两端的字节兼容。
+- `backend/server/internal/protocol/codec.go` 直接按固定偏移读写包头，以 CRC32 分段更新替代复制整份校验载荷；解码先检查长度和校验，再分配成功包/载荷，仍复制载荷并保持原错误文本与包的长度/校验回填语义。没有引入缓冲池、共享可写载荷或额外运行时路径。
+- `client/autoload/net_client.gd` 首次校验时生成 256 项 IEEE 查找常量，后续每字节查表一次；保留原多项式、全 1 初值、最终取反与无符号 32 位结果。新增脚本均显式类型/四空格，两个受影响文件 Tab 数为零；网络命令、鉴权、loading、采样频率、分发及玩法权威不变。
+- 256 字节载荷微基准：Go 编码从 13 allocs/720B 到 1 alloc/288B，解码从 14 allocs/752B 到 2 allocs/320B。隔离复测编码约 75–77ns、解码约 86–109ns，原基准编码约 314–315ns、解码约 372–374ns；仅局部微基准。本机真实 Godot 2000 次 256 字节 CRC：旧算法 260389µs、新算法 17954µs，约快 14.5 倍；不能解释为整帧或公网延迟同幅改善。
+- `codec_compat_test.go` 冻结改动前实现，比较 256 组确定性任意字节/大包、整数边界、编码元信息、解码结果、错误与缓冲归属；模糊测试 10 秒完成 762683 次输入无失败。`codec_benchmark_test.go` 覆盖空包、256 字节与 64KiB 载荷。
+- `client/tools/test_network_codec.gd` 保存可重复的标准值、7 种字节长度、3 个真实服务端固定包和客户端往返检查；临时工具另外用实际 Go/Godot 两端完成双向编解码。Godot 检查通过，仍有已知货币图标 ID/音频退出告警，verbose 确认退出对象为 AudioStreamGeneratorPlayback。
+- `go test -race ./server/internal/protocol ./server/internal/transport/ws`、`go test ./server/...`、20/50/100 人普通/阻塞六组真实 WebSocket 广播回归与 diff 检查通过。日志与双向检查工具在 `/tmp/pocket-codec-verification-20261106/`；前后分配基准分别在 `/tmp/pocket-codec-before-20261106.log`、`/tmp/pocket-codec-after-isolated-20261106.log`，广播回归 `/tmp/pocket-codec-scene-load-20261106.log`。
+- 架构/协议/移动优化计划及任务总结同步。地图边界与镜头推算提示当前小地图 AOI 收益可能有限；未读取正式数据库/真机镜头，网格 AOI 仍为待办。本轮无迁移、正式库操作或依赖变化，新旧两端可分别发布。原 Go/文档备份 `/tmp/pocket-before-packet-codec-20261106.tar.gz`，客户端备份 `/tmp/pocket-before-net-client-crc-20261106.gd`。
+- 建议 commit：`perf(net): reduce packet allocations and accelerate client CRC32`。
+
+## 2026-11-06 同屏广播真实网络压测与带宽基线
+
+- 任务总结：按既有移动优化方案先补 AOI 之前的可重复测量，避免未验证可视范围就引入网格裁切。本轮新增压测，不修改正式发送、玩法或协议行为。
+- `backend/server/internal/transport/ws/scene_load_test.go` 增加 `POCKET_WS_SCENE_LOAD_TEST=1` 显式启用的真实 loopback WebSocket 用例，覆盖 20/50/100 名健康玩家以及各混入一个阻塞写接收者的六组场景。发送者每人 20 帧，名义周期 100ms，错峰发送；不追赶补发过时样本。每帧转向保留不可合并边界，逐实体检查完整序号、场景/代次、排除自身、最终停步和健康连接不关闭，阻塞接收者独立触发原有背压关闭。
+- 六组及追加两轮复测通过，每轮总计 509200 帧。无阻塞组本机解码 P95：20 人 1.500ms、50 人 1.953ms、100 人 1.850ms；100 人移动广播总载荷约 23.7 MiB/s。该耗时从调用广播前测到 Go 接收端解码后，单调时钟同进程测量，不能解释为完整操作延迟或线上结论。原始独立运行与复测日志分别为 `/tmp/pocket-scene-load-paced-20261106.log`、`/tmp/pocket-scene-load-repeat-20261106.log`。
+- `POCKET_WS_SCENE_LOAD_TEST=1 go test -race ./server/internal/transport/ws -run '^TestSceneBroadcastLoad/players_20/' -count=1 -v` 两组通过；默认 `go test -race ./server/internal/transport/ws`、`go test ./server/...` 与 diff 检查通过。
+- 现有 architecture、移动优化计划与任务总结记录输入、结果表、运行命令和限制。P3-05 仅标为进行中：完整移动上报/Redis/写回链路、长时间稳定性、TLS、公网和移动设备仍待验收，AOI 网格/邻域未实现。无数据库操作、迁移、依赖、客户端或生产逻辑变更；无需部署。文档修改前备份 `/tmp/pocket-before-scene-load-docs-20261106.tar.gz`。
+- 建议 commit：`test(ws): add opt-in multi-peer broadcast load regression`。
+
+## 2026-11-06 同屏接收者按场景直接索引
+
+- 任务总结：消除每次场景广播遍历全服 `playerScenes` 的成本，保留整场景可见范围及原消息顺序/慢连接隔离策略。
+- `backend/server/internal/transport/ws/world_handler.go` 增加 `scenePlayers` 反向索引和统一场景登记入口；原正向索引与反向成员集合共用 `presenceMu`。进入/重复进入/切图同步维护两侧；断开同时移除成员与空桶，重新进入可重新登记。场景成员读取只复制目标场景集合，网络/SQL 不在该锁内运行；索引属于临时连接生命周期，不承载玩法数据或持久化副本。
+- `scene_presence_test.go` 覆盖正式进出场入口、重复断开、重连登记、同场景传送、空桶回收、返回切片隔离、10000 名跨地图成员、实际广播旧/新场景边界及并发一致性。既有 world_handler/conn/movement_queue 测试改用统一登记入口，避免直接写单侧索引。
+- `go test ./server/internal/transport/ws`、`go test -race ./server/internal/transport/ws`、`go test ./server/...` 与 diff 检查通过。`BenchmarkScenePresenceLookup` 对同场景 20/50/100 人、其他场景 0/10000 人各执行两轮 200ms 微基准；Apple M2 本机查询约 195–758 ns/op，单次分配，增加其他场景人数没有呈现全服扫描增长。该结果仅覆盖索引查询，不包含 SQL、编码、Redis、网络和客户端，不代表线上延迟或多人网络压测。
+- 更新现有架构、移动优化计划与任务总结；未实现网格可见邻域或 Redis 跨进程场景索引，P3-02/P3-04/P3-05 保持待办。无协议/客户端/数据库/依赖变化，仅需部署后端。修改前备份 `/tmp/pocket-before-scene-index-20261106.tar.gz`。
+- 建议 commit：`perf(world): index scene recipients without scanning all online players`。
+
+## 2026-11-06 合并尚未发送的直线移动样本
+
+- 任务总结：在已有慢连接隔离上减少观察端旧移动样本积压，保持每段直线首帧和最新帧，避免将后续位置改写到业务回包或进出场通知之前。
+- `backend/server/internal/transport/ws/conn.go` 为 2013 增加受短锁保护的待发送索引：只合并同实体、场景/代次/朝向/速度一致且序号/采样时钟递增、精细坐标同向共线的行走状态。停步、无采样时间或旧代次兼容消息走普通有序入口；几何弯折和其他状态变化保留独立片段。写协程取出后固定编码引用，不修改共享字节或在途帧。
+- 业务及通用广播入队成功后清空合并索引，形成顺序屏障；业务等待空间时不持有锁，通过容量通知唤醒。不同实体的移动尾样本独立更新，并不承诺所有实体采样时间的全局排序。仍使用 64 帧有界队列、实际写回执和溢出关闭，不增加优先级重排。
+- `world_handler.go` 将同一权威广播载荷与一次编码后的共享字节传入可选移动队列接口；旧连接保留原接口。源上报校验、Redis/SQL 持久化、协议字段及客户端消费代码不变。
+- `movement_queue_test.go` 覆盖首帧/最新帧/停步、同朝向几何转弯、速度/场景/时钟边界、业务与实体生命周期屏障、多实体、满队列仍可合并、共享编码、在途帧不变、可靠发送唤醒、并发关闭及旧消息兼容。`go test -race ./server/internal/transport/ws` 和 `go test ./server/...` 通过。
+- 阻塞写入的确定性回归中 100 个直线样本仅占两个队列位置；临时 Godot 脚本调用真实远端插值函数，对完整/合并轨迹在 61 个时刻验证位置、朝向与行走状态一致。此为指定轨迹正确性验证，不代表任意变速轨迹完全相同，也不是线上性能或真机弱网结论。
+- 更新 architecture、protocol、移动优化计划与任务总结；无数据库迁移/正式库操作、依赖或客户端改动，仅需部署后端。AOI、20/50/100 人压测、线上分位延迟和手机弱网尚未完成。修改前备份 `/tmp/pocket-before-movement-coalescing-20261106.tar.gz`。
+- 建议 commit：`perf(ws): coalesce queued straight-line movement without crossing state barriers`。
+
+## 2026-11-05 同屏广播有界发送队列与慢连接隔离
+
+- 任务总结：避免同屏广播循环逐个等待网络写入，由每连接有界队列和单写协程完成发送；保留业务回包实际写入后才返回的语义，以及同连接入队帧的 FIFO 顺序。
+- `backend/server/internal/transport/ws/conn.go` 增加 64 帧队列、同步业务回执、5 秒写超时和关闭信号。广播队列满时立即拒绝新发送并异步关闭底层网络，单次关闭、唤醒业务等待者，避免慢 TLS/网络关闭拖住其他玩家；没有按包创建 goroutine，也不无限缓存。
+- `world_handler.go` 同屏广播只编码一次，生产连接共享不可变帧并非阻塞入队，避免并发编码修改同一个包。地图过滤/发送者排除保持现状；旧连接/测试桩兼容原同步接口。`hub.go` 断线/拒绝/停服生命周期等待读写协程退出后完成注销。
+- 验证：队列顺序、实际写入回执、并发单写、写错误保留、关闭唤醒、容量上限、慢写及慢关闭隔离、健康玩家收到广播、跨地图/发送者排除、并发关闭幂等、真实 WebSocket 编码/顺序、真实 Hub 停服排空测试通过；`go test -race ./server/internal/transport/ws` 和 `go test ./server/...` 全量通过，diff 检查通过。
+- 行为边界：积压超过上限的连接会断开，恢复依靠原重连快照；没有对移动包做合并或业务消息优先级重排，仍是整地图广播，AOI 尚未完成。尚未执行大量玩家压测、手机弱网和线上耗时验收。
+- 无客户端、协议、依赖或数据库变更，仅部署后端。说明更新至现有架构文档。修改前备份：`/tmp/pocket-before-ws-send-queue-20261105.tar.gz`。
+- 建议 commit：`perf(ws): isolate slow scene peers with bounded ordered send queues`。
+
+## 2026-11-05 非战斗人物资料只读化
+
+- 任务总结：人物面板非战斗查看从最新源档案、加点规则和装备只读计算，不再因查看写入持久化快照并重复重算；保留服务端权威与最新数据返回流程。
+- `backend/server/internal/data/postgres/combat_snapshot_repo.go` 抽出展示与快照写入共用的原计算函数，持久化刷新仍使用原写入口；新增只读展示投影，与旧快照字段逐一对应，保留血量上限、基础值、技能、抗性、位置版本和时装规则。
+- `backend/server/internal/module/player/service.go` 提供可选只读展示能力，补齐剩余经验；`transport/ws/player_handler.go` 的 2065 面板查询改用该入口。战斗期间及旧仓储沿用原读取流程，查询缺失/失败不以旧数据兜底。开战、装备变更、结算和后台读取未改造。
+- 验证：领域层只读优先、失败、缺失、战斗与旧仓储回退测试通过；隔离真实 PostgreSQL 对初始装备、源属性变更、损坏、规则变化、时装、强化五组结果与真实写入后读取的快照逐字段比较，全部一致；只读路径三次查询、零写入、单连接可运行，错误不回退写路径。WS 路由验证身份、命令和 seq 及只读入口选择通过；带所有隔离 SQL 测试的 `go test ./server/...` 全量通过，diff 检查通过。
+- 无正式数据库操作、迁移、协议、客户端或依赖变化；仅部署后端。尚未测量线上耗时或完成真机验收，战斗快照的维护式刷新仍待后续核对。
+- 文档同步至现有 architecture/protocol 与任务总结；修改前备份 `/tmp/pocket-before-player-readonly-profile-20261105.tar.gz`。
+- 建议 commit：`perf(player): compute nonbattle profile views without snapshot writes`。
+
+## 2026-11-05 宠物展示详情读取与快照重建分离
+
+- 任务总结：优先解决宠物面板查看时整批删除/重写战斗快照的问题。详情服务直接读取目标宠物最新源数据，复用现有服务端属性补全；不以未经验证的陈旧持久化快照替代读取，避免要求所有写入入口先完成快照维护才可优化。
+- `backend/server/internal/module/pet/service.go` 的详情入口改为源记录读取，保留可用模板、成长、被动属性、技能/法宝元数据与编队标记；使用编队摘要，不进入完整战斗编队刷新。列表附带详情与独立详情自动复用这条只读链路。
+- `backend/server/internal/data/postgres/pet_repo.go` 将按 UID 查找从全量宠物/法宝读取改为 SQL 同时限定玩家与宠物，复用字段扫描、封顶及法宝技能合并；读取后及时关闭游标，保留单只记录的编队标记。全量读取、战斗快照、结算与写操作刷新仍保持现状。
+- 验证：带快照接口的领域测试证明查看不访问旧快照、不重建视图，源血量变化与归属校验有效；隔离真实 PostgreSQL 逐字段比较单只与全量读取，验证属性封顶、血量/名称/法宝变化立即可见、非自有记录拒绝、无快照写入及无其他宠物完整属性读取，并在单连接下完成。复用原 SQL 测试初始化/清理，背包分页 SQL 回归同样通过；带这些 SQL 测试的 `go test ./server/...` 全量通过，diff 检查通过。
+- 边界：人物资料和战斗快照改为变更时维护尚未实施；本轮未执行线上耗时测量或真机验收。未连接/修改正式数据库，无迁移、协议、客户端或依赖变化。
+- 说明更新至 `backend/docs/architecture.md`、`backend/docs/protocol.md`。修改前备份：`/tmp/pocket-before-pet-readonly-detail-20261105.tar.gz`。仅需部署后端。
+- 建议 commit：`perf(pet): read fresh pet details without rebuilding combat snapshots`。
+
+## 2026-11-05 背包分页下推 PostgreSQL
+
+- 任务总结：5001 随身背包列表从“完整读取并丰富所有物品后裁切”改为数据库分类和分页，仅转换与丰富当前页；协议、客户端展示和物品操作流程保持现状。
+- 领域层新增可选分页接口与分页数据模型，统一默认值/分类和兼容裁切；支持分页的仓储优先走新入口，旧仓储仍可用完整快照，连接瞬断保留一次重试。大页码偏移先扩成 64 位，越界直接返回空页，避免回绕。
+- `backend/server/internal/data/postgres/bag_repo.go` 复用原明细扫描和预览处理，增加参数化分类、LIMIT/OFFSET 及容量/占用数/分类计数查询，保留真实 slot_index、entered_at/slot_index 排序和原有规范化。`used_slots` 为整个背包，`total_items` 为分类总数；仓库、操作后整包推送、钱包和已穿戴装备读取不变。
+- 边界：全容器计数和原有堆叠整理仍存在，尚未优化为纯只读或维护式计数；本轮没有移除写入规范化，没有数据库结构、客户端代码、依赖或后台 CRUD 变更。
+- 验证：领域层分类/页码/槽位/重试/旧仓储回退、WS 分页入口与完整容器隔离测试通过；本机独立临时 PostgreSQL 上的 60 条混合物品 fixture 与原全量裁切逐字段一致，9 类分页查询和空/缺失容器检查通过，分页路径禁止全量明细读取，材料聚合不重复。带 SQL 集成测试的 `go test ./server/...` 全量通过，`git diff --check` 通过。未测量线上收益；正式数据库未连接或修改。
+- 主要新增测试：`module/bag/runtime_page_test.go`、`data/postgres/bag_page_test.go`、`transport/ws/bag_pagination_test.go`。业务/协议说明更新至现有 architecture/protocol 文档。
+- 修改前备份：`/tmp/pocket-before-bag-db-pagination-20261105.tar.gz`。只需部署后端，无 SQL 迁移。
+- 建议 commit：`perf(bag): push inventory filtering and pagination into PostgreSQL`。
+
+## 2026-11-05 主要查询链路增加有界耗时诊断
+
+- 任务总结：为后续延迟优化补充实测依据，区分客户端响应等待、同步状态分发和服务端 handler 的慢请求；不宣称本轮直接减少了网络延迟，也未改动 UI、玩法、协议或持久化流程。
+- `client/autoload/app.gd` 以单调微秒时间按真实 seq 和响应命令关联七类查询，仅保留每类最近 64 条样本，按需计算 P50/P95；诊断在途最多 128 条，过期/重连清理独立于原业务队列。500ms 以上才输出摘要，未记录请求载荷。统计发生在路由之后、原 request_finished 之前，完整数据仍先进入 GameState。
+- `backend/server/internal/transport/ws/router.go` 与 `ws_debug_log.go` 增加 200ms 慢查询日志，覆盖正常返回、业务错误和发送错误的 defer 路径；仅记录连接、命令、序号、大小和 handler 微秒，不记录令牌或正文，高频移动/心跳不输出。
+- 使用方法、采样边界和排查顺序补入 `backend/docs/architecture.md`。客户端等待包含网络、排队与服务端时间，不能标成纯 RTT；服务端 handler 包含同步 SQL 与发送，尚未细分每条 SQL；客户端绘制耗时尚未覆盖。
+- 验证：慢日志阈值、移动/心跳过滤测试通过；客户端真实 WebSocket 7 类宠物回归及耗时统计验证通过，另验证命令不匹配/零序号忽略、过期排除、64/128 上限、副本隔离及断线清理。后端全量测试通过，GDScript 缩进与 diff 检查通过。尚未进行线上测量或真机验收。
+- 无数据库迁移、协议变更、后台页面或依赖变化；代码备份 `/tmp/pocket-before-network-timings-20261105.tar.gz`。
+- 建议 commit：`perf(network): add bounded request timing and slow query diagnostics`。
+
+## 2026-11-05 宠物面板打开合并列表与所选详情
+
+- 任务总结：将打开宠物面板时的“列表回包后再请求详情”合并为一次 3001/3002 往返，保留服务端权威属性、持久化路径及获取新数据后打开的规则。普通 HUD 刷新仍只请求摘要，切换宠物继续按单只详情接口获取。
+- `backend/server/internal/protocol/messages.go` 为请求增加可选 `include_selected_detail`、`selected_pet_uid`，响应增加可选 `selected_pet`。`transport/ws/pet_handler.go` 只从本次玩家自有列表选择目标，标识不存在时退到第一只；复用原详情服务与转换，包含完整技能/法宝及富文本元数据。空列表不取详情，详情失败则整个请求报错，不发送缺失详情的成功响应。
+- `client/autoload/app.gd` 增加兼容默认调用的可选参数；`client/scripts/feature/pet/pet_controller.gd` 先合并选中详情再一次写入 GameState；`client/scripts/ui/pet_status_panel.gd` 打开时请求合并详情，匹配回包后不再发第二个请求，旧服务端缺少字段时沿用补拉。选中标识已不存在时按本次列表重新选择。两个原有 Tab 脚本按要求统一为空格，场景布局及样式未调整。
+- 兼容：旧客户端 `{}` 保持原行为，新增字段可选且命令号不变；新客户端遇到旧服务端按原两次请求打开。无数据库、依赖或后台 CRUD 变更；协议细节更新至 `backend/docs/protocol.md`。
+- 验证：`go test ./server/...` 全量通过，后端覆盖普通摘要、默认选择、保持选择、无效/非自有标识回退、空列表及详情读取失败；合并详情与独立 3036 回包逐字段一致。客户端本地真实 WebSocket 验证首次打开、保留选择、失效选择、空列表、旧服务端、失败、取消 7 类流程，新服务端打开只发一次请求，详情合并后才广播状态；旧服务端两次请求回退通过。未测量线上毫秒收益或完成手机真机验收。
+- 修改前备份：`/tmp/pocket-before-pet-open-optimization-20261105.tar.gz`。需更新客户端并部署后端；不执行迁移。
+- 建议 commit：`perf(pet): include selected detail in panel list response`。
+
+## 2026-11-05 背包打开链路第一轮延迟优化
+
+- 任务总结：沿用服务端权威回包及 loading 后打开的规则，去掉一次重复装备请求，并减少同次背包读取中的强化材料重复查询。
+- 客户端 `client/scripts/ui/bag/bag_panel.gd` 仅发送 `5001 BAG_LIST_REQ`，复用既有单请求等待；`5002 BAG_LIST_RESP` 已包含 container、wallet、equipped_items，既有 BagController 先应用这三份数据，App 再通知请求完成。删除不再使用的双请求等待，成功、失败及关闭代次判断保持原有语义。按项目规则将该脚本原有 Tab 统一为 4 空格，未调整 UI 场景、尺寸或样式。
+- 服务端 `backend/server/internal/data/postgres/bag_repo.go` 在同次容器读取中按需查询一次强化材料持有量，没有装备时不查；`bag_enhance_preview.go` 接收共享原始材料，并为每件装备复制独立选项，再计算装备专属的成功率和惩罚，避免切片共享导致预览串值。不跨请求缓存，不省略其他业务校验。
+- 确定减少的工作量：每次打开背包的请求由 2 个降为 1 个；包含 N 件装备的一次容器读取，其强化材料聚合查询由 N 次降为 1 次，N=0 时仍为 0 次。这不是线上毫秒耗时测试结果；全量背包读取和其他预览查询尚未改造。
+- 验证：新增材料预览互相隔离、空材料保持 JSON 数组两项测试；`go test ./server/...` 通过。本地真实 WebSocket 封包经 NetClient → App → MessageRouter → BagController 回归空装备清理、最新装备替换、失败返回和关闭取消，4 个场景均只发送一次 BAG_LIST_REQ，并在请求完成前更新数据。GDScript 缩进、资源加载及 `git diff --check` 通过。未进行线上 RTT/SQL 耗时及手机真机测试。
+- 无协议字段、数据库结构、迁移或依赖变化；客户端需重新运行，服务端查询优化需重新部署后端。修改前备份：`/tmp/pocket-before-bag-network-optimization-20261105.tar.gz`。
+- 建议 commit：`perf(bag): remove redundant equipment request and reuse enhancement material reads`。
+
+## 2026-11-04 修正背包内部布局与操作图标比例
+
+- 任务总结：修复手机尺寸调整后背包内容贴边、容量/货币区域对齐不一致，以及加号被拉伸、禁用翻页箭头不可辨认的问题。仅修改 `client/scenes/ui/bag/bag_panel.tscn` 的原生节点参数与按钮样式。
+- 外框内统一留 16、主分区间距 12，移除容量、货币和物品分区的负边距；货币区占满内容宽度并分配数值空间，容量图标垂直居中，页码输入框填满自己的容器。
+- 加号及前后翻页使用独立字号和共享按钮状态底板，保留 88×88 热区，禁用时仍显示灰色箭头。原 28 格分页、装备预览、信号连接、请求链路和 68% 不透明底板保持现状。
+- 验证：390×844、834×1366 及 360×780 模拟窗口检查四个内容分区与 28 格边界、六位金币数值和页码宽度；原生指针事件分别点击货币加号及前后翻页通过。资源引用与差异空白检查通过，尚未进行 Android/iOS 真机验收。
+- 修改前场景备份：`/tmp/pocket-bag-before-layout-fix-20261104.tar.gz`。
+- 建议 commit：`fix(ui): correct backpack spacing and action button proportions`。
+
+## 2026-11-04 背包、人物与宠物数据面板统一透明度
+
+- 任务总结：背包、人物、宠物、仓库、任务及锻造底板统一为 68% 不透明的近黑底，保留原边框、文字、图标和按钮状态；仅修改展示资源，无数据、协议或持久化变更。
+- `client/resources/ui/pixel_panel.gdshader` 增加图集底色识别；`atlas_panel_material.tres` 复用同一着色器，仅替换图集深蓝中心。仓库使用相同底色的原生平面样式，人物/宠物数据子页与仓库卡片取消重复背景填充。
+- `client/scripts/ui/common/runtime_root_panel.gd` 与商店、物品操作、锻造等场景的遮罩统一为黑色 0.08；背包/仓库/任务/锻造取消额外模糊，保留原输入拦截节点。场景尺寸、按钮位置和业务入口保持现有设计。
+- 主要入口：`client/scenes/ui/bag/`、`client/scenes/ui/status_panels/`、`client/scenes/ui/pet/`、`client/scenes/ui/task/task_panel.tscn`；调参说明更新至 `client/scenes/ui/common/README.md`。
+- 验证：6 个完整面板在实际地图贴图上通过 Godot Compatibility 渲染与着色器检查；既有手机 UI 交互回归全部通过，12 个相关场景的资源路径与修改脚本空格缩进检查通过。尚未进行 Android/iOS 真机验收。
+- 修改前备份：`/tmp/pocket-ui-before-unified-opacity-20261104.tar.gz` 与 `/tmp/pocket-ui-unified-dim-backup-20261104.tar.gz`。
+- 建议 commit：`fix(ui): unify data panel backgrounds and backdrop opacity`。
+
+## 2026-11-04 通用面板对齐参考图的像素边框与透明度
+
+- 任务总结：在已完成的手机操作尺寸基础上，对齐参考图的半透明近黑底、清晰像素描边和紧凑正文缩进；不改变玩法、协议、按钮热区或滚动入口。
+- 新增 `client/resources/ui/pixel_panel.gdshader` 与共享材质：将旧菜单底图约 95.7% 不透明的深蓝中心替换为 68% 不透明的近黑底，保持边框和透明转角；描边向内扩展 2 个贴图像素。仅九宫格边缘增加采样，正文和图标不继承材质。
+- 已复用原版菜单样式的提示、奖励、NPC 对话/商店、选项、主菜单、物品详情/数量/修复、地图及战斗选择容器统一接入；完整背包/宠物面板的另一套美术资源保持现状。
+- 确认遮罩由 0.65 降为 0.08，商店、数量与修复等遮罩改为 0.12；奖励去掉原模糊效果，保留遮罩节点和交互拦截。确认、奖励与对话正文总缩进由 24～32 收到 16，缩小提示区分段间隔；短提示框由 680×720 调为 736×560，奖励和对话宽度也统一为 736，使基准视口左右各留 22，长正文仍可滚动。
+- 验证：在项目地图贴图上渲染对照截图；Godot Compatibility 渲染下完成菜单、确认/取消、奖励关闭、长文本滚动、剧情继续/选项回归，16 个 UI 场景在 360×780、390×844、430×932 窗口检查布局与着色器。无服务端或数据库变更，原生移动渲染器和真机观感仍需设备验收。
+- 调参入口与材质约束更新至 `client/scenes/ui/common/README.md`。本轮前的 UI 状态备份：`/tmp/pocket-ui-before-reference-20261104.tar.gz`。
+- 建议 commit：`fix(ui): match reference pixel frames and translucent panel backgrounds`。
+
+## 2026-11-04 手机竖屏 UI 布局与操作尺寸调整
+
+- 任务总结：沿用现有 Godot 场景、美术和网络入口，统一主要字号与点击热区；默认字号由 14 调整为 28，通用操作/关闭按钮使用 88 高度，底部常驻入口使用 96×96，原生移动端方向设为竖屏。保留 `780×1440 + canvas_items + expand`。
+- 主菜单改为场景预置的分类与功能按钮，扩大面板并支持列表滚动；保留原有菜单数据、分类标题、选择信号与键盘导航。关闭按钮跟随标题栏，不再贴在屏幕右上角。
+- 确认提示、奖励和 NPC 对话将正文滚动与标题/底部操作分离，修复长文本把操作按钮推出屏幕的问题；同一按钮按下并释放才执行，正文拖动不推进对话，保留确认/取消、剧情节点和服务端选项标识。
+- 背包、仓库、人物、宠物、任务、商店、数量选择、修复、强化、物品详情、地图导航、登录输入与战斗选择的相关尺寸和位置同步整理。背包容量和货币改为两行，宠物列表改为可滚动单列；每页格数、物品操作、仓库乐观更新与战斗流程保持原有逻辑。运行时弹窗补齐资源层默认隐藏。
+- 主要文件入口：`client/scenes/ui/main_menu.tscn`、`client/scenes/ui/common/`、`client/scenes/ui/bag/`、`client/scenes/ui/pet/`、`client/scenes/bootstrap/main.tscn`；参数与调整方法见 `client/scenes/ui/common/README.md`。
+- 验证：基准窗口中已回归菜单 6 个分类及选择载荷、确认/取消、奖励关闭、长文本滚动、对话继续/选项及重新打开；16 个 UI 场景在 360×780、390×844、430×932 模拟窗口完成布局与截图检查，另检查登录、HUD 和战斗选择布局。修改资源加载、GDScript 4 空格缩进和 diff 空白检查通过。尚未完成 Android/iOS 真机和软键盘验收。
+- 无新增依赖、数据库迁移或服务端协议变更；重新运行客户端生效。本次修改前的客户端 UI 备份位于 `/tmp/pocket-ui-before-mobile-20261104.tar.gz`。
+- 建议 commit：`fix(ui): adapt game panels and touch targets for portrait phones`。
+
+## 2026-11-04 NPC 对话头像与当前实体一致
+
+- 任务总结：修复剧情对话未读取当前 NPC 地图形象、未覆盖的立绘键回退到其他 NPC 默认头像的问题。
+- `client/scripts/bootstrap/main.gd` 在展示服务端剧情节点时复用现有实体 ID 查找链路，将当前 NPC 的地图帧传给面板；`client/scripts/ui/npc_dialogue_panel.gd` 对当前 NPC 发言优先裁剪该帧上半身。玩家、其他说话人、显式纹理及地图实体缺失时的原有头像逻辑保留。
+- 已核对数据库 `npc_dialogue_node.speaker / portrait_key` → 服务端节点转换 → NPC 操作 / 继续 / 分支响应 → 客户端展示链路；无协议、数据库或后端逻辑变更，无需迁移或重启后端。
+- 两个修改脚本按仓库要求统一为 4 空格缩进。Godot headless 已验证当前 NPC、空说话人、其他说话人、玩家、显式纹理和实体缺失回退 6 类场景；尚未进行登录后的实机对话视觉验收。
+- 建议 commit：`fix(client): use current NPC appearance for dialogue portrait`。
+
+## 2026-10-23 战斗状态图标
+
+- 背景：服务端早已在每次 `4012` 推送中下发每个单位的 `status_ids`，但客户端从未消费；`battle_unit.gd` 只把施加事件的 `buff_id` 存进数组，从不绘制，且没有任何移除逻辑。玩家中了麻痹、破甲、沉睡等状态，界面上只有一行日志。
+- 协议：`BattleActorSnapshot`（4011）与 `BattleActorState`（4012）新增 `statuses: [{status_id, remaining_rounds}]`，与 `status_ids` 同源同序，保留 `status_ids` 兼容旧客户端；领域层新增 `StatusSnapshot` 与 `actorRuntime.statusSnapshots()`，ws 层转换函数始终返回非 nil 切片。
+- 客户端新增 `scripts/feature/battle/battle_status_icons.gd`：19 个状态 ID 映射到 `asset/分类/状态符` 下的像素图标（两帧图标交替播放），右下角显示剩余回合，超过 4 个时最后一格显示「+N」，未配置图标的新状态用名字首字兜底。
+- 数据流：开战用 4011 快照初始化；播放中遇到「施加状态」事件时图标立刻出现（与战斗日志同步）；每批事件播完后用该批 `actors` 权威快照校准，到期 / 被打醒的状态在这里移除；单位死亡清空图标。客户端不做任何到期推算。
+- 布局：图标竖排在单位外侧（选择箭头占内侧），只占单位自身高度，不会压到阵型上下相邻单位的名称与血条；外侧距离按当前贴图不透明像素宽度计算并缓存，大体型怪物与 CHJ 宠物不会被遮挡。
+- 验证：新增 `TestStatusSnapshotsCarryRemainingRounds`、`TestStatusSnapshotsEmptyIsNotNil`，`go test ./...` 全部通过；Godot 运行时验证开战初始化、旧服务端仅 `status_ids` 兼容、事件即时添加、批次校准移除、无状态字段快照不误清、空快照清空、死亡清空、溢出「+N」与归一化去重排序，并以真实阵型参数和螳螂怪 / 狮子王 CHJ 皮肤截图检查。
+- 调整入口：图标外观在 `client/scenes/battle/battle_status_icons.tscn` 检查器里调整（缩放、间距、最多显示数、换帧间隔、回合数字字号与偏移、外推上限、预览状态），脚本为 `@tool`，编辑器内实时预览；位置在 `client/scenes/battle/battle_unit.tscn` 中拖动 `StatusIcons` 子节点（按敌方一侧摆放，友方运行时自动镜像，预览图标不会带进游戏）。
+- 需要重启后端；无数据库变更。
+
+## 2026-10-23 确认迁移 127 / 128 / 129 / 130 已在正式库执行
+
+- 新增 `backend/docs/check_migrations_127_130.sql`：只读自检脚本（全部 `SELECT`，不写库、不加锁），用于确认四个迁移的列、索引与种子数据是否就位。
+- 正式库实测结果：`skill_definition.control_status_power`、`quest_template.refresh_cycle`、`quest_template.refresh_hour`、`player_container_item.entered_at` 四列均存在；`idx_player_container_item_entered` 索引存在；两个药囊模板（900101 / 900102）与 `mig128_*` 装备实例各 2 条；`player_container_item` 存量 22 行且 `entered_at` 全部等于 `created_at`（回填完成，无遗漏）。
+- 因此 `129_quest_refresh_cycle.sql` 由「尚未在正式库执行」更新为「已执行」。此前记录的未执行状态已过期，据其推迟重启后端不再必要。
+- 本次只新增只读检查脚本并更正文档，不修改任何代码、协议或表结构。
+
+## 2026-10-20 容器物品按进入时间排序与仓库面板重做
+
+- 背包与仓库统一按「物品进入该容器的时间」排序：`entered_at` 升序（最早加入的排在第一页第一个），同一时间再按 `slot_index` 升序，保证顺序稳定、翻页不跳位。
+- 跨容器移动（存入 / 取出）会把物品的进入时间刷新为当前时间，因此移动过来的物品一定排在目标容器的最后；可堆叠物品合并到已有堆叠时，同样刷新该格的进入时间并排到该容器末尾。
+- 新增迁移 `130_container_item_entered_at.sql`：为 `player_container_item` 增加 `entered_at`（默认 `CURRENT_TIMESTAMP`），回填历史数据并建立 `(player_id, container_type, entered_at, slot_index)` 索引；**需手动执行**。
+- 服务端：`runtimeContainerItemsQuery` 改按 `entered_at, slot_index` 排序并透出 `EnteredAt`；协议新增 `entered_at_us`（微秒）。客户端 `GameState.sort_container_items` 与仓库面板使用同一比较器，翻页只在已排序结果上切片。
+- 仓库面板按参考稿重做：卡片化分区、金色描边、「仓库 / 背包」双卡 + 中间容量货币条、标题菱形装饰、按钮与翻页统一为深蓝底 + 金色描边样式；仓库区由 3×7 扩为 4×7（每页 28 格，与背包一致），筛选与翻页控件排在背包卡底部。
+- 验证：`go test ./server/... -count=1` 27 个包全部通过；Godot headless 验证乱序数据排序、同时间回退格子序号、存款后物品落位到末尾、合并堆叠刷新时间，以及 28 格翻页与格子点击动作菜单；`780×1440` 截图检查通过。
+
+## 2026-10-20 去掉人为等待与重复请求
+
+- 使用消耗品：移除固定 1 秒进度条（`USE_ITEM_PROGRESS_DURATION_SEC`），请求开始即 `show_waiting()`（超过 1 秒才显示遮罩），回包与背包推送到达后立即结束。开礼包 3 秒演出、强化动画后再刷新保持原设计不变。
+- 佩戴 / 卸下：新增 `_run_equipment_mutation`，请求在途时锁定佩戴、卸下与主操作点击，防止连点重复提交；使用延迟 loading，补齐此前缺失的 loading（`AGENTS.md` 规则）。
+- 丢弃、修理：不再在回包后补拉 `BAG_LIST`，改为等待服务端随后推送的背包整包；丢弃不再重复调用 `show_waiting()`（重复调用会重置 1 秒延迟计时，慢网下遮罩反而更晚出现）。
+- 任务：`quest.Service` 新增 `stateSnapshot` 与 `AcceptWithBefore / SubmitWithBefore / TrackWithBefore / AbandonWithBefore`，handler 的「操作前快照」与操作本身共用一次状态加载（模板、玩家任务、目标、开启条件事实），移除不再使用的 `loadSingle`；客户端接取、交付、追踪回包后不再补拉任务列表，改由服务端差量推送同步。一次任务操作的全量加载由 4 次降为 2 次（操作前 1 次 + 差量推送 1 次）。
+- 验证：`go test ./server/... -count=1` 全部 27 个包通过，新增 `TestWithBeforeLoadsStateOnce` 锁定每个操作只加载一次；Godot headless 运行时验证佩戴锁（发出后锁定、无关回包不解锁、对应回包后解锁）；改动脚本语法检查通过。无协议字段或数据库变更，**需要重启后端**。
+
+## 2026-10-20 仓库存取改为乐观更新
+
+- 需求：点击存入 / 取出后立即看到变化，不等请求完成。经确认作为 `AGENTS.md` loading 规则的唯一例外登记（仅限仓库存取）。
+- `warehouse_panel.gd`：确认数量并发出请求后，用纯函数 `build_optimistic_transfer` 在本地预演移动（整格或部分扣减；可堆叠物品叠到同 item_id 格子，否则放第一个空格；目标无空格时不预演），立即写入 `GameState`，不再展示 loading。服务端成功后推送两个容器整包快照覆盖本地结果；失败时还原操作前快照并提示原因。
+- 修复：服务端业务失败（仓库已满、物品不可存放、离开 NPC 等）返回的是 `accepted=false` 的正常回包，旧代码只看请求是否成功，会把这类失败当成功处理；现在同时检查 `accepted`。
+- 修复（上次背包刷新优化引入）：`CONTAINER_LIST` 不分页但仍回填 `page_size=物品数`，`GameState` 会把它当分页背包，从仓库取出物品后整包推送按旧数量切片，导致背包区截断。`bag_controller.handle_container_list` 现在剥离完整容器的分页字段。
+- 验证：Godot headless 运行时 7 个用例（部分存入叠加、装备放空格、目标已满不预演、入参不被修改、分页字段剥离、取出后背包不截断、权威推送覆盖预演格）全部通过。无服务端、协议或数据库变更。
+
+## 2026-10-20 背包操作后刷新去掉多余往返
+
+- 现象：使用、丢弃、存取、买卖、佩戴、卸下、修理之后，loading 结束了界面还要再等一下才变化。
+- 原因一：背包处于分页模式时 `GameState.bag_container.items` 只存当前页，而服务端 `5011` 推送是整个背包。`apply_container_updates` 把整包直接合并进当前页，得到既不是当前页、也没按分类过滤的中间态；`bag_controller` 随后再补拉一次 `BAG_LIST`，界面要等这次往返回来才正确，而 loading 在推送到达时就已经关闭。
+- 原因二：佩戴、卸下、修理服务端不推送背包，客户端回包后才补拉 `BAG_LIST`；佩戴 / 卸下还用默认参数补拉，会把背包跳回第 1 页并重置筛选。
+- 客户端：`GameState` 新增 `_apply_paged_bag_full_push`，分页模式下收到整包推送时按服务端 `buildPaginatedContainerSnapshot` 同一规则（`slot_index` 升序 → 分类过滤 → 页切片，越界回退最后一页）在本地重算当前页与 `total_items`；`bag_controller` 对整包推送不再补拉；`player_controller` 佩戴 / 卸下后不再补拉。
+- 服务端：`EquipmentHandler` 新增可选 `SetBagService`，佩戴、卸下、修理成功回包后推送背包整包快照（`bootstrap` 已注入）。强化保持原状：客户端有意在强化演出结束后再刷新，避免格子在动画中途跳变。
+- 效果：上述操作从「回包 + 推送 + 补拉」三段变为「回包 + 推送」两段，推送到达时界面即为最终结果；佩戴 / 卸下后停留在原页与原分类。
+- 验证：`go test ./server/... -count=1` 全部 27 个包通过；Godot headless 运行时用例覆盖「其他 / 装备 / 强化材料」分类、乱序推送、页码越界回退、非分页容器保持原逻辑，结果与服务端规则一致。无协议字段或数据库变更。
+
+## 2026-10-20 仓库界面接入（客户端）
+
+- 背景：服务端仓库协议（`5031 CONTAINER_LIST`、`5041 BAG_TO_WAREHOUSE`、`5051 WAREHOUSE_TO_BAG`）与距离校验早已完整，存取后会同时推送两个容器的 `5011`；客户端 NPC 菜单的仓库入口却只打印「旧面板已移除」日志。
+- 新增 `client/scenes/ui/bag/warehouse_panel.tscn`：由背包面板场景派生，沿用同一套面板底图、模糊背景、关闭按钮、`slot.tscn` 格子、7 列网格、筛选与翻页资源。原装备栏位置替换为仓库区（容量 + 3×7 格子 + 翻页），下半部分保持与背包一致（容量、金银铜、4×7 格子、全部/装备/其他筛选、翻页）；去掉了仓库场景下无意义的扩容与充值按钮；根节点默认隐藏。
+- 新增 `client/scripts/ui/bag/warehouse_panel.gd`：打开前并行拉取仓库与背包完整快照，就绪后才显示；点击格子在旁边弹出通用 `ActionMenuPopup`（存入仓库 / 取出到背包），整格移动，请求期间展示通用 `GenericLoadingScene`；失败时用服务端原因提示；数据随 `GameState.bag_changed` / `wallet_changed` 重绘。仓库与背包均在客户端分页，筛选口径与背包面板一致。
+- `main.gd`：创建仓库面板，纳入根面板互斥与阻塞判断；NPC 菜单 `entry_type=warehouse` 改为先 loading 拉取数据再打开面板。
+- 本次无协议、服务端或数据库变更。Godot 4.7 headless 校验脚本无语法错误，场景节点路径全部可解析，仓库 21 格、背包 28 格。
+
+## 2026-10-20 任务日常刷新与放弃任务
+
+- 背景：`quest_template.can_abandon`、`is_repeatable` 两列建表即有，但服务端从未读取；客户端「日常任务」页签的任务交付后永远停在已完成，玩家也无法放弃任务。
+- 迁移 `129_quest_refresh_cycle.sql`：模板新增 `refresh_cycle`（none/daily/weekly，CHECK 约束）与 `refresh_hour`（0~23）；已有 `DAILY` 类型任务初始化为「可重复 + 每日刷新」。**已在正式库执行（2026-10-23 确认）。**
+- 领域层：新增 `quest/refresh.go`（`NextRefreshTime`、`shouldResetRepeatable`、`canAbandon`）；`Service` 注入可替换时钟；交付时写入 `next_refresh_at`；`loadState` 内惰性重置到期任务；新增 `Abandon` 与 `ErrQuestCannotAbandon`；`completedQuestSet` 同时认 `completed_at`，可重复任务重置后后置任务不会被重新锁住；自动接取的可重复任务重置后会再次自动接取。
+- 仓储：模板查询读取 4 个新列；玩家任务查询读取 `completed_at`、`next_refresh_at`；新增 `ResetPlayerQuest`（单条 CTE 同时重置状态并删除目标，原子生效）与 `SetQuestNextRefreshAt`。
+- 协议：新增 `6051 QUEST_ABANDON_REQ / 6052 QUEST_ABANDON_RESP`；`QuestSummary` 新增 `can_abandon`、`next_refresh_at_ms`。详见 `docs/quest-protocol.md` §10.3~10.5。
+- 后台：任务模板新增/编辑/详情支持「允许放弃 / 可重复 / 刷新周期 / 刷新时刻」，仓储 INSERT/UPDATE 字段追加在末尾（占位符 22→26），不影响原有参数顺序。
+- 客户端：`App.abandon_quest`、`quest_controller.handle_quest_abandon_response`；任务卡片场景新增默认隐藏的「放弃」按钮，仅在 `can_abandon` 时显示，点击后通过通用确认弹窗二次确认；任务详情展示下次刷新时间。
+- 测试：新增每日/每周/不可重复刷新时刻、跨日端到端重置、放弃成功与拒绝的领域用例，以及 2 个放弃 WS 用例。`go test ./server/... -count=1` 全部 27 个包通过，后台 `npm run build` 通过，Godot 校验 5 个改动脚本无语法错误。
+
+## 2026-10-20 商店出售闭环、后台补发前端与审计、药囊配置
+
+### 商店出售（5111 / 5112）
+
+- 新增独立领域模块 `module/shop`，`QuoteSell` 统一负责可卖校验与定价（总铜币真值），`bag` 只管容器、`wallet` 只管货币，商店规则不再散落在 handler 里。失败语义：数量非法、不可卖（未启用/`can_sell=false`/售价 0）、已绑定、佩戴中、总价溢出。
+- `BagHandler.HandleSellItem`（`transport/ws/shop_sell_handler.go`）：校验商店距离 → 读取背包权威快照并核对 `slot_index` 与 `item_id` → 定价 → 先扣背包 → 再加钱包，加钱包失败把物品补回并推送背包，避免「白拿钱」。
+- 新增命令 `5111 SELL_ITEM_REQ` / `5112 SELL_ITEM_RESP`、错误码 `50006 WSCodeShopSellFailed`，路由与调试日志同步注册。
+- 背包快照条目新增 `can_sell`、`sell_price_copper` 展示字段（仓储 SELECT/scan、领域模型、协议、转换全链路）。
+- 客户端：`CommandIds` 与 `App.request_sell_item`；`bag_controller.handle_sell_item_response`；`main.gd` 出售请求走通用 loading，回包后刷新钱包并提示收入；商店面板新增「购买 / 出售」页签与可滚动列表，出售列表来自 `GameState.bag_items`，背包推送到达后自动重建。顺带修正 `npc_shop_panel.tscn` 根节点场景层默认隐藏。
+- 无数据库结构变更（`item_definition.can_sell` / `sell_price_copper` 早已存在）。
+
+### 后台补发前端接通与审计
+
+- 后端 `/api/admin/rewards` 早已实现，但前端从未调用，且运营填写的「操作原因」没有落库，审计时无从追查。
+- `admin` 模块新增 `OperationLogEntry` / `OperationLogWriter` / `RecordOperation`，`AdminRepository.InsertOperationLog` 写入早已建表但从未使用的 `admin_operation_log`；`bootstrap` 通过类型断言装配，测试桩不受影响。
+- 补发成功后写审计（模块 `reward`、动作 `grant`、目标玩家、原因、请求与实际到账明细）；审计写入失败不回滚已到账奖励，仅在响应 `msg` 中提示。
+- 新增 `validateAdminRewardEntries`：类型白名单 `item / gold / exp / pet`、必填字段、单次最多 20 条、单条数值上限 1 亿。此前发奖服务对非法条目静默跳过，运营会看到「成功但没到账」。
+- 后台前端：`types/reward.ts`、`services/reward.ts`、`PlayerRewardGrantSection`，挂到玩家详情与编辑弹窗的「补发奖励」页签。高风险保护：必填原因、提交前二次确认并列出影响明细、数量整数上限、结果区展示服务端实际到账值。宠物仍走既有「宠物」页签模板发放，不重复入口。
+
+### 药囊配置（迁移 128，待执行）
+
+- `128_seed_medicine_pouch_items.sql`：新增 `900101 初级药囊`（只回满本场出战宠物生命）与 `900102 高级药囊`（回满人物生命/精力/体力与整个编队宠物生命/精力），写入 `item_definition`、`item_equipment_extra`、`item_medicine_pouch_extra`，介绍为富文本。
+- 同时给测试账号 `10001` 背包各发一件（自动找空格，满则跳过并 NOTICE）。**不直接写佩戴表**，佩戴需在游戏内操作，由服务端同事务重算战斗属性。
+- 幂等：以 `item_id` / `item_code` / `item_uid` 判断，可重复执行；文件头附回滚 SQL。**尚未在正式库执行。**
+
+### 验证
+
+- `go build ./...`、`go vet ./server/...`、`go test ./server/... -count=1` 全部 27 个包通过；新增 `shop` 定价用例、3 个出售路由用例、补发校验用例、3 个审计日志用例。
+- 后台 `npm run build` 通过；Godot 4.7 headless 校验 5 个改动脚本无语法错误，商店场景节点路径齐全。
+
+## 2026-10-20 药囊战后恢复接入结算链路，宠物技能面板按分区展示
+
+### 药囊战后恢复
+
+- 背景：《装备系统》§14 已确认规则——佩戴药囊则战斗结束后自动回满人物与出战宠物生命/精力，未佩戴则保留上一场剩余值。此前只有后台配置表 `item_medicine_pouch_extra` 与读写接口，运行时从未消费。
+- 领域层：新增 `equipment.RuntimeMedicinePouch`（含五项恢复开关与 `HasAnyRestore`），仓储接口新增 `FindEquippedMedicinePouch`，`equipment.Service` 暴露同名方法；未佩戴返回 `(nil, nil)`，`item_medicine_pouch_extra` 缺失行按全 FALSE 处理，避免运营漏配导致误恢复。
+- 仓储实现：`findEquippedMedicinePouchQuery` 由 `player_equipment_slot` 关联 `equipment_instance`、`item_definition` 与 `item_medicine_pouch_extra`，LEFT JOIN 保证扩展行缺失时仍能返回基础信息。
+- 结算接入：`BattleHandler.applyMedicinePouchRestore` 在 `UpdatePetBattleProgress` 之后、技能进度写回之前执行。顺序很关键——若先恢复再写回宠物属性，满血会被后续 HP 上限重算覆盖。
+- 恢复范围：默认只回满本场出战过的宠物（取 `settlement.Pets`）；药囊勾选 `restore_lineup_pets` 时扩展为整个出战编队。人物侧复用既有 `RecalcPlayerCombatStats(refillHP=true)`，恢复后重新读取档案写入结算包。
+- 降级策略：装备服务缺失、查询失败或未佩戴时静默跳过，不阻断战斗结算，避免辅助能力异常导致战斗无法收尾。
+
+### 宠物技能面板分区展示
+
+- 背景：`pet-skill-slots.md` 待实现项之一。服务端 `skill_slots` 早已按 `innate / normal / active_talisman / talisman_hero / talisman_1~3 / artifact` 分区下发，但客户端把 `skill_ids` 平铺到 12 个连续按钮，运营在某个分区留空槽时后面的技能会整体前移。
+- 场景改造：`pet_resistance_panel.tscn` 由单个 6 列 `GridContainer` 拆成「天生技 / 普通技 / 护符技 / 法宝技」四个分区，每区一行标题 + `Grid`，按钮按服务端槽位上限配置（5 / 3 / 5 / 3 共 16 个），不再由脚本动态创建 UI。
+- 脚本改造：`pet_status_panel.gd` 新增 `SKILL_PANEL_SECTION_NAMES` 作为分区顺序的唯一来源；`_collect_skill_buttons` 按分区分组收集按钮，同一分区内按节点名排序；`_collect_skill_entries` 改为按分区逐格输出并补空占位，保证「第 N 个槽位稳定落到第 N 个按钮」。
+- 保留兼容：`skill_ids` 与 `skill_slots` 仍以服务端为准，客户端不做任何本地推断；空槽渲染为空按钮占位，不再挤占后续分区。
+
+### 验证
+
+- `go build ./...`、`go vet ./server/...`、`go test ./server/... -count=1` 全部 25 个包通过，其中新增 `TestMedicinePouchRestoresPetToFullHP` 覆盖「未佩戴保持残血 / 佩戴后回满」。
+- Godot 4.7 headless 校验：`pet_status_panel.gd` 无语法错误；场景加载后四个分区按钮数为 5 / 3 / 5 / 3；分区落位算法用例输出 `5001,0,0,0,0 | 5002,0,0 | 5003,0,0,0 | 5004,0,0` 与预期一致。
+- 本次无数据库结构、迁移或协议变更。
+
+## 2026-10-20 麻痹强度与作用范围改为技能可配置
+
+- 背景：上一版把麻痹的抗性削减幅度写死为 50%，作用范围固定为五项全削。实际上「降到百分之多少、影响哪几项」应由施加该状态的技能决定，同一个麻痹状态在不同技能下可以有不同表现。
+- 迁移 `127_skill_control_status_power.sql`：`skill_definition` 新增 `control_status_power`（默认 0，CHECK 0~100）。语义随 `control_status_id` 而定，麻痹用它表示「抗性降至百分之多少」，0 表示沿用规则默认 50%。**当前尚未在正式库执行。**
+- 领域层：`statusModifierProfile` 新增 `PropertyScaleMask`（用 `paralysisScale*` 位掩码描述作用范围）与 `PropertyMultiplierFromPotency`（强度取自状态实例 potency）；`mergeStatusDerivedModifiers` 接收 potency，技能配了非 0 值时覆盖状态默认强度；`effectiveStats` 按掩码逐项决定缩放哪些属性，掩码为空时回退到规则默认的「五项全削」。
+- 施加链路：`applyControlStatuses` 读取 `skill.ControlStatusPower` 作为 potency 传给 `applyStatusWithProfile`，事件 `value` 一并下发，供客户端展示实际强度。
+- 协议与后台：`skillDef`、`RuntimeDefinition`、`AdminStatusEffects`、`AdminUpsertInput` 同步新增字段；仓储 SELECT / INSERT / UPDATE / scan 全链路补齐（INSERT 占位符 67→68，UPDATE 后续占位符顺延）；后台技能编辑「控制」页签新增「状态强度 (%)」输入与详情展示，未配置显示「默认」。
+- 兼容性：新字段默认 0，既有技能配置行为不变；`control_status_power` 为 0 时麻痹仍按规则默认 50% 结算。
+- 测试：新增 2 个用例覆盖「同一麻痹按 30% / 50% / 80% 三档强度结算」与「掩码只削弱指定属性、其余保持原值」。
+- 验证：`go build ./...`、`go vet ./server/...`、`go test ./server/... -count=1` 全部 25 个包通过；后台 `npm run build` 通过。
+
+## 2026-10-20 补齐麻痹与昏睡规则，修复伤害公式绕过状态修正
+
+- 问题一（麻痹）：`docs/战斗系统规则.md` §6 规定麻痹使物理抗性、技能抗性、抗爆伤、命中、闪避各降低 50%，但 `status_modifier.go` 只给了 `BlocksAction`，五项属性一个都没削，行为上与眩晕完全重复。
+- 问题二（昏睡）：规则要求「受到攻击后解除昏睡」，代码中不存在任何解除逻辑，昏睡单位只能等回合数耗尽。
+- 问题三（公式绕过状态）：`buildPocketDamageInput` 的 `AntiCrit`、`SkillRes` 直接读取 `actorRuntime` 原始字段，绕过了已经应用状态修正的 `effectiveStats`。导致圣光忏悔、魅惑之风、恶魔之力、幻影闪击这些已有的抗性削减状态在伤害结算里完全失效——这是一个比麻痹更早就存在的隐藏缺陷。
+- 修复：`statusModifierProfile` 新增 `PropertyMultiplierPct`（乘法整体缩放，区别于既有 `Penalty` 的固定点数扣减），麻痹设为 50 并在 `effectiveStats` 中对命中、闪避、爆伤、抗爆伤、物理抗性、技能抗性统一应用，且放在点数扣减之后，符合「原有效属性 × 50%」口径；新增 `scalePercentValue` 辅助函数（向下取整，避免削弱被四舍五入放大）。
+- 修复：新增 `activeBattle.wakeFromSleep`，在 `resolveDamageSkill` 实际扣血后、后续被动与状态结算前解除昏睡，伤害本身照常生效；目标已倒下时不触发，避免死亡动画期间出现「醒来」提示。
+- 修复：`buildPocketDamageInput` 的 `AntiCrit` / `SkillRes` / `CritDmg` 改为读取 `effectiveStats`，让状态带来的抗性与爆伤削减真正进入伤害公式。
+- 数值影响（实测，`裂空斩` 10% 暴击率对 4% 抗致命）：新手 24 攻对 22 血目标伤害降 42%（1.1→1.9 回合击杀）；中期 120 攻对 300 血目标降 55%（2.3→5.1 回合）。叠加在 2026-10-20 暴击修复之上，整体战斗节奏比修复前慢一倍左右。**怪物血量与技能倍率需要按新口径重新校准，本次未调整任何数值配置。**
+- 测试：新增 4 个用例覆盖麻痹五项属性减半、麻痹到期后属性恢复、昏睡受击解除且伤害照常生效、伤害输入使用状态修正后的抗性值。
+- 验证：`go build ./...`、`go vet ./server/...`、`go test ./server/... -count=1` 全部 25 个包通过。
+- 本次无数据库结构、迁移、协议或后台页面变更。
+
+## 2026-10-20 修复暴击判定未生效导致伤害恒按爆伤结算
+
+- 问题：`actorRuntime.damageAgainst` 的两条伤害分支都恒返回 `crit=false`，但 `formula.go` 计算分子时无条件把 `CritDmg + SkillCritAdd - AntiCrit` 当作倍率使用。结果是暴击率（`crit_rate_pct`）与抗致命（`crit_resist_pct`）完全不参与战斗，所有伤害都按「已暴击」结算，`AllowCrit`、`StatusCritBoost` 等同批属性与状态成为死数据。
+- 修复：`pocketDamageInput` 新增 `IsCrit` 字段；新增 `critMultiplierPct` 统一决定倍率——未暴击固定 `100`，暴击走爆伤链，并按《战斗系统规则》把实际爆伤限制在 `150% ~ 2000%`。`calculatePocketDamageNumerator` 改用该函数，不再无条件套用爆伤。
+- 暴击判定：`damageAgainst` 现在先按 `critChancePct = 攻击者暴击率 - 目标抗致命`（0~100）掷骰，再计算伤害。掷骰复用既有确定性种子风格（战斗 ID + 回合 + 双方单位 ID），保证重连补帧、重放和测试复算结果一致。
+- 边界：纯固定伤害按规则默认不暴击，抽出 `skillDef.isPureFixedDamage()` 供伤害入口与暴击入口共用；`AllowCrit=false` 的技能不参与暴击；多面板复合技能（`usesCompositePanelDamage`）首次获得暴击支持，此前该分支同样恒返回 `crit=false`。
+- 影响：修复后所有 PVE/PVP 伤害数值会低于修复前（此前相当于全程暴击）。以测试数据「人物 24 攻 vs 22 血怪物」为例，实际伤害由约 20 降为约 10。这是规则原本的预期口径，不是削弱。
+- 测试：新增 6 个用例覆盖未暴击倍率固定 100、暴击倍率下限 150、上限 2000、暴击伤害高于非暴击、`crit_chance` 扣除目标抗致命、`AllowCrit=false` 不暴击。原先依赖「必然暴击」才能击杀的 `TestRouterHandleInteractAndBattleAction` 改为在测试内注入 1 点生命怪物，使链路断言不再依赖随机判定。
+- 验证：`go build ./...`、`go vet ./server/...`、`go test ./server/... -count=1` 全部 25 个包通过。
+- 本次无数据库结构、迁移、协议或后台页面变更。
+
+## 2026-10-19 掉落权重抽取下沉到怪物奖励配置
+
+- 迁移 `126_battle_reward_draw_group.sql` 已执行：`monster_battle_reward` 新增 `draw_group`（默认 0）与 `weight`（默认 100），并建立按 `monster_id + draw_group` 的部分索引。
+- 语义：`draw_group = 0` 时该条按 `drop_rate` 独立判定，可与其他条目同时掉落（保持原有行为）；`draw_group > 0` 时同组内按 `weight` 加权抽 1 个，不同组互不影响。组内可以配物品、货币、经验、属性任意奖励类型。
+- 结论修正：上一版按场景挂 `monster_boss_drop_pool` 的方案已撤销。每只怪本来就有专属奖励配置，不需要 Boss 概念；真正缺的只是「一池候选中必出 1 个」这种抽取语义，现已并入既有表。`monster_boss_drop_pool` 表已删除（表内 0 行）。
+- 后台在既有怪物奖励编辑器内新增「抽取组」与「权重」字段：抽取组为 0 显示为「独立」，大于 0 时表格展示该条目在其组内的命中百分比，便于核对权重配置。
+- 服务端 `BuildPVERewardBundle` 按组划分后分别处理，独立条目走原有 `shouldGrantRewardEntryAtSettlement`，组内条目走新增的 `pickWeightedBattleRewardEntry`；两者结果统一经 `applyBattleRewardEntry` 合并，避免两套逻辑漂移。
+- 本次无新增后台权限，复用 `monster_definitions:view/edit`。
+
+
+## 2026-10-19 新增 Boss 权重掉落池
+
+- 新增迁移 `125_monster_boss_drop_pool.sql`：建立 `monster_boss_drop_pool` 表，按 `scene_id` 关联 `scene_wild_encounter`，支持同一抽取组内按 `weight` 加权抽 1 个、不同 `draw_group` 独立命中、`grant_once` 唯一掉落。当前**尚未在正式库执行**。
+- 领域层新增 `monster.DrawBossDrops`：每个 `draw_group` 独立做一次加权抽取，权重非法时回退到首条，停用条目与 `item_id=0` 直接跳过；抽取结果转为 `PVEItemReward` 并入 `buildPVERewards` 的 `dropItems`，统一走 `reward.Service` 落库。
+- `RuntimeWildEncounter` 新增 `BossDrops []BossDropEntry`；`ResolveWildEncounterForScene` 在解析遭遇战时按场景读取掉落池并挂到运行时遭遇上，抽取时机仍是战斗胜利结算。
+- 后台新增 `GET/PUT /api/admin/scene-wild-encounters/{scene_id}/boss-drops`；管理端新增 `BossDropPoolEditor` 组件，支持权重百分比展示、抽取组与唯一掉落配置，详情抽屉展示掉落池摘要。
+- 掉落池与固定奖励分离：固定奖励（`monster_battle_reward`）每次胜利都发，Boss 掉落按概率抽取，两者在结算时叠加。
+- 本次同时核对并更新了 `docs/回合战斗开发任务清单.md` 第 8.1 节：真实物品掉落、bag 发奖链路、配置驱动三项确认已完成；事务统一与失败重试两项标记为部分完成并补充了具体缺口。
+
+
+## 2026-10-19 远端移动快照插值并并行化切图加载
+
+- 远端移动表现由「外推 + 追赶」改为固定延迟快照插值：观察端固定落后发送方 150ms，在已收到的两个快照之间按发送方时间线性插值，移动速度与发送方本机一致。缓冲耗尽时最多外推 200ms 后停下；相邻快照距离超出正常行走能力时按传送直接瞬移。新快照造成的目标突变转为按 12/秒指数衰减的视觉误差。
+- 服务端 `ENTITY_MOVE_PUSH` 新增 `client_tick` 字段，原样转发移动者上报时的客户端单调时钟毫秒数；服务端生成的移动（快速传送）保持零值，观察端回退为本地接收时间。字段为 `omitempty`，旧客户端与旧服务端保持兼容。
+- 修复多人同屏卡顿：此前每收到任意玩家的移动包都会重新设置所有远端玩家的目标点并重置其预测计时，同屏 2 人以上时会互相把对方拽回上一包位置。现在移动包只更新对应的那一个远端玩家。
+- 远端宠物改为逐帧采样人物插值后的画面位置记录 24px 格步路径，不再跟随网络包位置，与本机宠物跟随口径一致；距离主人超过 8 格时直接重置到身边。
+- 客户端高精度上报移到 `_physics_process`，使用物理模拟时钟打时间戳以保证时间戳与位置采样严格对应；移动中被阻挡导致坐标不变时按 100ms 间隔补发心跳，避免观察端持续外推。
+- 切图关键路径并行化：玩家档案与 Redis 移动状态并行读取；`WORLD_RESYNC_PUSH` 的场景实体快照、野怪配置与在线玩家摘要三路并行查询。响应与推送的对外时序不变。
+- 消除两处 N+1 查询：场景实体可见性由逐行 `EXISTS` 改为一次批量读取玩家剧情标记；野怪配置的怪物定义由逐条串行查询改为并行查询。
+- 切图计时日志新增 `load_ms`，用于区分并行加载合并后的等待时间与各分支的单次耗时。
+- 本次无数据库结构或迁移变更。远端插值参数在 `client/scripts/feature/world/player.gd`，上报间隔在 `client/scripts/feature/world/world_controller.gd`。
+
 
 ## 2026-08-22 普通移动改为客户端自主上报并恢复本地战斗坐标
 

@@ -8,6 +8,8 @@ const MAIN_MENU_SCENE := preload("res://scenes/ui/main_menu.tscn")
 const PLAYER_PANEL_SCENE := preload("res://scenes/ui/status_panels/player_status_panel.tscn")
 const PET_PANEL_SCENE := preload("res://scenes/ui/pet/pet_status_panel.tscn")
 const BAG_PANEL_SCENE := preload("res://scenes/ui/bag/bag_panel.tscn")
+## 仓库面板场景；视觉沿用背包面板，上半部分为仓库格子。
+const WAREHOUSE_PANEL_SCENE: PackedScene = preload("res://scenes/ui/bag/warehouse_panel.tscn")
 const TASK_PANEL_SCENE := preload("res://scenes/ui/task/task_panel.tscn")
 const OPTION_LIST_PANEL_SCENE := preload(OptionListPanel.SCENE_PATH)
 const RUNTIME_PROGRESS_OVERLAY_SCENE := preload(RuntimeProgressOverlay.SCENE_PATH)
@@ -84,6 +86,8 @@ var _main_menu: CanvasLayer
 var _player_panel: CanvasLayer
 var _pet_panel: CanvasLayer
 var _bag_panel: CanvasLayer
+## 仓库面板实例，由 NPC 菜单的仓库入口打开。
+var _warehouse_panel: WarehousePanel
 var _task_panel: CanvasLayer
 var _npc_menu: OptionListPanel = null
 var _npc_list_menu: OptionListPanel = null
@@ -136,6 +140,8 @@ var _queued_scene_trigger_payload: Dictionary = {}
 var _npc_request_loading: RuntimeProgressOverlay = null
 # 背包面板是否正在执行「先 loading 再打开」流程，避免重复点击。
 var _bag_panel_open_in_flight: bool = false
+## 仓库面板是否正在拉取数据，防止重复点击仓库入口。
+var _warehouse_panel_open_in_flight: bool = false
 # 任务面板是否正在执行「先 loading 再打开」流程，避免重复点击。
 var _task_panel_open_in_flight: bool = false
 # 人物状态面板是否正在执行「先 loading 再打开」流程，避免重复点击。
@@ -182,6 +188,10 @@ var _active_shop_entity_id: int = 0
 var _pending_buy_item_seq: int = 0
 # 与 _pending_buy_item_seq 对应的购买回包缓存。
 var _pending_buy_item_payload: Dictionary = {}
+## 当前等待 SELL_ITEM_RESP 的请求序列号；大于 0 表示有出售请求在途。
+var _pending_sell_item_seq: int = 0
+## 与 _pending_sell_item_seq 对应的出售回包缓存。
+var _pending_sell_item_payload: Dictionary = {}
 # 标记是否正在播放地图切换的黑色遮罩过渡。
 var _scene_map_transition_active: bool = false
 # 新地图是否已在过渡中点之前加载完成，供中点换图后渐出。
@@ -337,12 +347,14 @@ func _register_routes() -> void:
 	MessageRouter.register_handler(CommandIds.WALLET_QUERY_RESP, Callable(bag_controller, "handle_wallet_query"))
 	MessageRouter.register_handler(CommandIds.WALLET_UPDATE_PUSH, Callable(bag_controller, "handle_wallet_update"))
 	MessageRouter.register_handler(CommandIds.BUY_ITEM_RESP, Callable(bag_controller, "handle_buy_item_response"))
+	MessageRouter.register_handler(CommandIds.SELL_ITEM_RESP, Callable(bag_controller, "handle_sell_item_response"))
 	MessageRouter.register_handler(CommandIds.QUEST_LIST_RESP, Callable(quest_controller, "handle_quest_list"))
 	MessageRouter.register_handler(CommandIds.QUEST_UPDATE_PUSH, Callable(quest_controller, "handle_quest_update"))
 	MessageRouter.register_handler(CommandIds.QUEST_REMOVE_PUSH, Callable(quest_controller, "handle_quest_remove"))
 	MessageRouter.register_handler(CommandIds.QUEST_ACCEPT_RESP, Callable(quest_controller, "handle_quest_accept_response"))
 	MessageRouter.register_handler(CommandIds.QUEST_SUBMIT_RESP, Callable(quest_controller, "handle_quest_submit_response"))
 	MessageRouter.register_handler(CommandIds.QUEST_TRACK_RESP, Callable(quest_controller, "handle_quest_track_response"))
+	MessageRouter.register_handler(CommandIds.QUEST_ABANDON_RESP, Callable(quest_controller, "handle_quest_abandon_response"))
 
 # 注销主运行态注册过的全部协议路由。
 func _unregister_routes() -> void:
@@ -391,12 +403,14 @@ func _unregister_routes() -> void:
 	MessageRouter.unregister_handler(CommandIds.WALLET_QUERY_RESP, Callable(bag_controller, "handle_wallet_query"))
 	MessageRouter.unregister_handler(CommandIds.WALLET_UPDATE_PUSH, Callable(bag_controller, "handle_wallet_update"))
 	MessageRouter.unregister_handler(CommandIds.BUY_ITEM_RESP, Callable(bag_controller, "handle_buy_item_response"))
+	MessageRouter.unregister_handler(CommandIds.SELL_ITEM_RESP, Callable(bag_controller, "handle_sell_item_response"))
 	MessageRouter.unregister_handler(CommandIds.QUEST_LIST_RESP, Callable(quest_controller, "handle_quest_list"))
 	MessageRouter.unregister_handler(CommandIds.QUEST_UPDATE_PUSH, Callable(quest_controller, "handle_quest_update"))
 	MessageRouter.unregister_handler(CommandIds.QUEST_REMOVE_PUSH, Callable(quest_controller, "handle_quest_remove"))
 	MessageRouter.unregister_handler(CommandIds.QUEST_ACCEPT_RESP, Callable(quest_controller, "handle_quest_accept_response"))
 	MessageRouter.unregister_handler(CommandIds.QUEST_SUBMIT_RESP, Callable(quest_controller, "handle_quest_submit_response"))
 	MessageRouter.unregister_handler(CommandIds.QUEST_TRACK_RESP, Callable(quest_controller, "handle_quest_track_response"))
+	MessageRouter.unregister_handler(CommandIds.QUEST_ABANDON_RESP, Callable(quest_controller, "handle_quest_abandon_response"))
 
 # 绑定主运行态依赖的应用信号、HUD 交互信号和全局状态信号。
 func _connect_signals() -> void:
@@ -437,6 +451,8 @@ func _connect_signals() -> void:
 		quest_controller.connect("quest_animation_requested", Callable(self, "_on_quest_animation_requested"))
 	if bag_controller.has_signal("buy_item_responded"):
 		bag_controller.connect("buy_item_responded", Callable(self, "_on_buy_item_responded"))
+	if bag_controller.has_signal("sell_item_responded"):
+		bag_controller.connect("sell_item_responded", Callable(self, "_on_sell_item_responded"))
 
 	GameState.session_changed.connect(_refresh_view)
 	GameState.world_snapshot_changed.connect(_on_world_snapshot_changed)
@@ -1080,6 +1096,7 @@ func _create_runtime_ui() -> void:
 	_create_player_panel()
 	_create_pet_panel()
 	_create_bag_panel()
+	_create_warehouse_panel()
 	_create_task_panel()
 	_create_npc_menu()
 	_create_npc_list_menu()
@@ -1382,6 +1399,14 @@ func _create_bag_panel() -> void:
 		if not bag_controller.container_snapshot_applied.is_connected(snapshot_applied_handler):
 			bag_controller.container_snapshot_applied.connect(snapshot_applied_handler)
 
+## 创建仓库面板，并接入运行时根面板关闭信号。
+func _create_warehouse_panel() -> void:
+	_warehouse_panel = WAREHOUSE_PANEL_SCENE.instantiate() as WarehousePanel
+	if _warehouse_panel == null:
+		return
+	add_child(_warehouse_panel)
+	_warehouse_panel.menu_closed.connect(_on_runtime_menu_closed)
+
 ## 创建任务面板，并接入运行时根面板关闭信号。
 func _create_task_panel() -> void:
 	_task_panel = TASK_PANEL_SCENE.instantiate() as CanvasLayer
@@ -1489,6 +1514,8 @@ func _create_npc_shop_panel() -> void:
 	add_child(_npc_shop_panel)
 	if _npc_shop_panel.has_signal("buy_requested"):
 		_npc_shop_panel.connect("buy_requested", Callable(self, "_on_shop_buy_requested"))
+	if _npc_shop_panel.has_signal("sell_requested"):
+		_npc_shop_panel.connect("sell_requested", Callable(self, "_on_shop_sell_requested"))
 	if _npc_shop_panel.has_signal("panel_closed"):
 		_npc_shop_panel.connect("panel_closed", Callable(self, "_on_runtime_menu_closed"))
 
@@ -1571,11 +1598,22 @@ func _on_main_menu_item_selected(item: Dictionary) -> void:
 			_main_menu.call("close_menu")
 		call_deferred("_open_pet_panel_prepared")
 		return
-	if label != "全服竞技场":
-		return
 	if _main_menu != null and _main_menu.has_method("close_menu"):
 		_main_menu.call("close_menu")
-	_open_pvp_target_menu()
+	match label:
+		"全服竞技场":
+			_open_pvp_target_menu()
+		"查看任务":
+			call_deferred("_open_task_panel_prepared")
+		"原地挂机":
+			call_deferred("_on_hud_auto_encounter_pressed")
+		"世界地图", "区域地图":
+			var map_controller: Node = get_node_or_null("MapPanelController")
+			if map_controller != null and map_controller.has_method("open_map_panel"):
+				map_controller.call_deferred("open_map_panel")
+		_:
+			# 其余入口对应的功能尚未开发；统一给出明确提示，避免玩家点击后毫无反馈。
+			hud_root.show_notice("「%s」尚未开放，敬请期待。" % label)
 
 func _on_npc_menu_option_selected(option: Dictionary) -> void:
 	if _is_battle_modal_active():
@@ -1593,7 +1631,7 @@ func _on_npc_menu_option_selected(option: Dictionary) -> void:
 		_begin_npc_quest_request(entity_id, quest_id, quest_state)
 		return
 	if entry_type == "warehouse":
-		_append_log("仓库旧面板已移除，等待新版仓库界面接入。")
+		call_deferred("_open_warehouse_panel_prepared", entity_id)
 		return
 	_begin_npc_action_request(entity_id, entry_id)
 
@@ -2143,7 +2181,8 @@ func _present_dialogue_node(entity_id: int, npc_name: String, node_variant: Vari
 		_play_dialogue_action_node(node_payload)
 		return
 	if _npc_dialogue_panel != null:
-		_npc_dialogue_panel.show_dialogue(npc_name, node_payload)
+		## 由服务端实体标识定位地图 NPC，把真实形象交给对话角标，避免未知立绘键落到默认头像。
+		_npc_dialogue_panel.show_dialogue(npc_name, node_payload, false, _resolve_npc_header_portrait(entity_id))
 	_set_runtime_menu_locked(true)
 	_append_log("打开剧情对话: %s" % npc_name)
 
@@ -2201,6 +2240,41 @@ func _finish_buy_item_request(succeeded: bool) -> void:
 func _on_buy_item_responded(payload: Dictionary) -> void:
 	if _pending_buy_item_seq > 0:
 		_pending_buy_item_payload = payload.duplicate(true)
+
+## 发起 SELL_ITEM 请求；slot_index/item_id 来自服务端背包快照，quantity 为本次出售数量。
+## 全程走通用 loading，回包到达后再刷新商店面板，不在本地预先扣物品或加钱。
+func _on_shop_sell_requested(slot_index: int, item_id: int, quantity: int) -> void:
+	if _active_shop_entity_id <= 0 or slot_index <= 0 or item_id <= 0 or _pending_sell_item_seq > 0:
+		return
+	_pending_sell_item_payload.clear()
+	var request_seq: int = App.request_sell_item(_active_shop_entity_id, slot_index, item_id, quantity)
+	if request_seq <= 0:
+		if _npc_shop_panel != null:
+			_npc_shop_panel.show_error_message("出售请求发送失败")
+		return
+	_pending_sell_item_seq = request_seq
+	_show_npc_request_loading()
+	call_deferred("_wait_npc_request", request_seq, CommandIds.SELL_ITEM_REQ, "_finish_sell_item_request")
+
+## SELL_ITEM 回包到达后关闭 loading，并用服务端收入与钱包快照刷新商店面板；succeeded 表示服务端是否接受。
+func _finish_sell_item_request(succeeded: bool) -> void:
+	_hide_npc_request_loading()
+	var payload: Dictionary = _pending_sell_item_payload.duplicate(true)
+	_pending_sell_item_seq = 0
+	_pending_sell_item_payload.clear()
+	if _npc_shop_panel == null:
+		return
+	if not succeeded or payload.is_empty():
+		_npc_shop_panel.show_error_message("出售失败")
+		return
+	var income_variant: Variant = payload.get("income", {})
+	var income_copper: int = int((income_variant as Dictionary).get("total_copper", 0)) if income_variant is Dictionary else 0
+	_npc_shop_panel.update_wallet_with_status(payload.get("wallet", {}), "出售成功，获得 %d 铜" % income_copper)
+
+## 缓存 SELL_ITEM 回包，供 loading 等待完成后消费。
+func _on_sell_item_responded(payload: Dictionary) -> void:
+	if _pending_sell_item_seq > 0:
+		_pending_sell_item_payload = payload.duplicate(true)
 
 ## 处理服务端权威场景剧情触发；客户端只负责播放本地动画，完成后再 Ack 服务端落库。
 func _on_scene_trigger_push(payload: Dictionary) -> void:
@@ -2471,6 +2545,7 @@ func _close_other_root_panels(keep_key: String) -> void:
 		["player_panel", _player_panel],
 		["pet_panel", _pet_panel],
 		["bag_panel", _bag_panel],
+		["warehouse_panel", _warehouse_panel],
 		["task_panel", _task_panel],
 		["npc_menu", _npc_menu],
 		["npc_list", _npc_list_menu],
@@ -2571,6 +2646,24 @@ func _open_bag_panel_prepared() -> void:
 		_bag_panel.call("open_menu")
 	_set_runtime_menu_locked(true)
 
+## 先展示全屏 loading 并拉取仓库与背包的完整快照，就绪后再打开仓库面板。
+## entity_id 为仓库 NPC 实体 ID，存取请求会带回服务端做距离校验。
+func _open_warehouse_panel_prepared(entity_id: int) -> void:
+	if _warehouse_panel == null or entity_id <= 0 or _warehouse_panel_open_in_flight:
+		return
+	_warehouse_panel_open_in_flight = true
+	_close_other_root_panels("warehouse_panel")
+	_create_npc_request_loading()
+	_show_npc_request_loading_immediate()
+	var prepared: bool = await _warehouse_panel.prepare_open_data(entity_id)
+	_hide_npc_request_loading()
+	_warehouse_panel_open_in_flight = false
+	if not prepared:
+		hud_root.show_notice("仓库数据加载失败，请稍后重试。")
+		return
+	_warehouse_panel.open_menu()
+	_set_runtime_menu_locked(true)
+
 ## 先展示全屏 loading 并拉取任务列表，权威快照就绪后再打开任务面板。
 func _open_task_panel_prepared() -> void:
 	if _task_panel == null:
@@ -2631,6 +2724,8 @@ func _has_blocking_ui_open(except: String = "") -> bool:
 	if except != "pet_panel" and _pet_panel != null and _pet_panel.visible:
 		return true
 	if except != "bag_panel" and _bag_panel != null and _bag_panel.visible:
+		return true
+	if except != "warehouse_panel" and _warehouse_panel != null and _warehouse_panel.visible:
 		return true
 	if except != "task_panel" and _task_panel != null and _task_panel.visible:
 		return true
