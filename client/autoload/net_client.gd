@@ -80,6 +80,11 @@ func disconnect_from_server(code: int = 1000, reason: String = "") -> void:
     _last_heartbeat_sent_ms = 0
     _set_state("closed")
 
+## 放弃未完成的登录连接，停止轮询旧套接字，防止超时后的迟到消息进入下一轮。
+func discard_login_connection() -> void:
+    disconnect_from_server()
+    _socket = WebSocketPeer.new()
+
 # 更新当前连接的鉴权状态，并在掉鉴权时清空心跳状态。
 func set_authenticated(authenticated: bool) -> void:
     _authenticated = authenticated
@@ -108,16 +113,14 @@ func send_command(cmd: int, payload: Dictionary) -> int:
             "seq": seq,
             "payload": payload,
         })
-        _socket.send_text(envelope)
-        return seq
+        return seq if _socket.send_text(envelope) == OK else 0
 
     # 生成正式链路使用的二进制数据包。
     var encoded := _encode_json_packet(cmd, seq, 0, payload)
     if encoded.is_empty():
         push_warning("Failed to encode packet for cmd %d." % cmd)
         return 0
-    _socket.send(encoded)
-    return seq
+    return seq if _socket.send(encoded) == OK else 0
 
 # 每帧轮询底层连接状态，并处理收包和心跳逻辑。
 func _process(_delta: float) -> void:
