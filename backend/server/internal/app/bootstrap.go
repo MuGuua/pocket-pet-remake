@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"sync"
 	"time"
 
 	"pocket-pet-remake/server/internal/config"
@@ -54,12 +55,75 @@ type App struct {
 	cleanupClosers            []io.Closer
 }
 
+// 每个启动任务只写入自己的缓存。日志仅记录固定阶段名与耗时。
+type startupTask struct {
+	name string
+	load func(context.Context) error
+}
+
+// 限制同时读取的数量，避免冷启动时一次占满数据库连接池。
+// 总预算覆盖慢速远程连接，任一必需任务失败即取消其余查询并等待它们退出。
+func warmRuntimeCaches(logger *log.Logger, tasks []startupTask) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 180*time.Second)
+	defer cancel()
+	slots := make(chan struct{}, 3)
+	var workers sync.WaitGroup
+	var first sync.Once
+	var failure error
+	for _, task := range tasks {
+		if ctx.Err() != nil {
+			break
+		}
+		slots <- struct{}{}
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			defer func() { <-slots }()
+			started := time.Now()
+			logger.Printf("[startup] begin stage=%s", task.name)
+			// 首次尝试单独限时。只重试超时的只读任务，业务校验失败应立即退出。
+			attempt, stop := context.WithTimeout(ctx, 45*time.Second)
+			err := task.load(attempt)
+			timedOut := errors.Is(attempt.Err(), context.DeadlineExceeded)
+			stop()
+			if err != nil && timedOut && ctx.Err() == nil {
+				logger.Printf("[startup] retry stage=%s after timeout", task.name)
+				err = task.load(ctx)
+			}
+			logger.Printf("[startup] end stage=%s elapsed_ms=%d success=%t", task.name, time.Since(started).Milliseconds(), err == nil)
+			if err != nil {
+				first.Do(func() {
+					failure = fmt.Errorf("startup stage %s: %w", task.name, err)
+					cancel()
+				})
+			}
+		}()
+	}
+	workers.Wait()
+	if failure != nil {
+		return failure
+	}
+	return ctx.Err()
+}
+
 func New(cfg config.Config, logger *log.Logger) (*App, error) {
+	started := time.Now()
+	logger.Print("[startup] connecting to PostgreSQL and Redis")
 	deps, closers, err := provider.OpenDependencies(cfg)
 	if err != nil {
 		return nil, err
 	}
-	return newApp(cfg, logger, deps, closers)
+	logger.Printf("[startup] dependencies ready elapsed_ms=%d", time.Since(started).Milliseconds())
+	application, err := newApp(cfg, logger, deps, closers)
+	if err != nil {
+		// 缓存加载失败时尚未进入运行循环，需要在这里释放连接池。
+		for _, closer := range closers {
+			_ = closer.Close()
+		}
+		return nil, err
+	}
+	logger.Printf("[startup] initialization complete elapsed_ms=%d", time.Since(started).Milliseconds())
+	return application, nil
 }
 
 func NewWithDependencies(cfg config.Config, logger *log.Logger, deps provider.Dependencies) (*App, error) {
@@ -79,19 +143,9 @@ func newApp(cfg config.Config, logger *log.Logger, deps provider.Dependencies, c
 	bagService := bag.NewService(repos.Bags)
 	itemService := item.NewService(repos.Items)
 	skillService := skill.NewService(repos.Skills)
-	if err := skillService.RefreshRuntimeCache(context.Background()); err != nil {
-		return nil, fmt.Errorf("load skill runtime cache: %w", err)
-	}
-	battle.SetRuntimeSkillResolver(skillService.BattleResolver())
 	progressionService := progression.NewService(repos.Progression)
-	if err := progressionService.RefreshRuntimeCache(context.Background()); err != nil {
-		return nil, fmt.Errorf("load player progression runtime cache: %w", err)
-	}
 	equipmentService := equipment.NewService(repos.Equipment, progressionService, repos.Players, repos.Pets, skillService)
 	petProgressionService := petprogression.NewService(repos.PetProgression)
-	if err := petProgressionService.RefreshRuntimeCache(context.Background()); err != nil {
-		return nil, fmt.Errorf("load pet progression runtime cache: %w", err)
-	}
 	playerService := player.NewService(repos.Players, skillService, progressionService, equipmentService)
 	playerSkillService := playerskill.NewService(repos.PlayerSkills)
 	petService := pet.NewService(repos.Pets, skillService, repos.Monsters, petProgressionService)
@@ -125,15 +179,6 @@ func newApp(cfg config.Config, logger *log.Logger, deps provider.Dependencies, c
 	walletService := wallet.NewService(repos.Wallets)
 	worldService := world.NewService(repos.World)
 	worldService.SetMovementStateRepository(repos.MovementStates)
-	if err := worldService.RefreshMovementConfig(context.Background()); err != nil {
-		return nil, fmt.Errorf("load world movement config: %w", err)
-	}
-	if err := worldService.RefreshSceneBoundaryCache(context.Background()); err != nil {
-		return nil, fmt.Errorf("load world scene boundary cache: %w", err)
-	}
-	if err := worldService.RefreshSceneNavigationCache(context.Background()); err != nil {
-		return nil, fmt.Errorf("load world scene navigation cache: %w", err)
-	}
 	movementWorker, err := newMovementPersistenceWorker(
 		worldService,
 		playerService,
@@ -145,13 +190,21 @@ func newApp(cfg config.Config, logger *log.Logger, deps provider.Dependencies, c
 		return nil, fmt.Errorf("create movement persistence worker: %w", err)
 	}
 	monsterService := monster.NewService(repos.Monsters, skillService, petService)
-	if err := monsterService.RefreshBattleRewardCache(context.Background()); err != nil {
-		return nil, fmt.Errorf("load monster battle reward cache: %w", err)
-	}
 	battleService := battle.NewService(monsterService)
-	if err := battleService.EnsureNextBattleID(context.Background(), repos.Battles); err != nil {
-		return nil, fmt.Errorf("sync battle id cursor: %w", err)
+	// 各项只读取自己的配置，全部成功后才发布战斗解析器和对外监听。
+	if err := warmRuntimeCaches(logger, []startupTask{
+		{"skills", skillService.RefreshRuntimeCache},
+		{"player_progression", progressionService.RefreshRuntimeCache},
+		{"pet_progression", petProgressionService.RefreshRuntimeCache},
+		{"movement", worldService.RefreshMovementConfig},
+		{"scene_boundaries", worldService.RefreshSceneBoundaryCache},
+		{"navigation", worldService.RefreshSceneNavigationCache},
+		{"rewards", monsterService.RefreshBattleRewardCache},
+		{"battle_cursor", func(ctx context.Context) error { return battleService.EnsureNextBattleID(ctx, repos.Battles) }},
+	}); err != nil {
+		return nil, err
 	}
+	battle.SetRuntimeSkillResolver(skillService.BattleResolver())
 	equipmentService.SetBattleChecker(battleService)
 	playerService.SetBattleChecker(battleService)
 	battle.SetPetSkinResolver(petService.ResolveSkinID)

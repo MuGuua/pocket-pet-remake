@@ -338,22 +338,46 @@ func (r *SkillRepository) DeleteForAdmin(ctx context.Context, skillID uint32) er
 	return nil
 }
 
+// 技能模板列多，远程数据库一次传回全部行时可能长时间阻塞在读取结果阶段。
+// 通过主键分批读取，并使用同一个只读快照，避免后台发布时混用两个版本的技能。
 func (r *SkillRepository) ListEnabledRuntimeDefinitions(ctx context.Context) ([]skill.RuntimeDefinition, error) {
-	query := `SELECT ` + skillDefinitionSelectColumns + ` FROM skill_definition WHERE status = 1 ORDER BY skill_id ASC`
-	rows, err := r.db.QueryContext(ctx, query)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := make([]skill.RuntimeDefinition, 0, 16)
-	for rows.Next() {
-		item, err := scanRuntimeSkillDefinitionRow(rows)
+	db := r.db
+	if beginner, ok := db.(txBeginner); ok {
+		tx, err := beginner.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 		if err != nil {
 			return nil, err
 		}
-		items = append(items, item)
+		defer tx.Rollback()
+		db = tx
 	}
-	return items, rows.Err()
+	const batchSize = 12
+	const query = `SELECT ` + skillDefinitionSelectColumns + ` FROM skill_definition
+        WHERE status = 1 AND skill_id > $1 ORDER BY skill_id ASC LIMIT $2`
+	items := make([]skill.RuntimeDefinition, 0, batchSize)
+	// 首批包含零号记录，后续从上一批最后的主键继续，不依赖编号连续。
+	var lastID int64 = -1
+	for {
+		before := len(items)
+		rows, err := db.QueryContext(ctx, query, lastID, batchSize)
+		if err != nil {
+			return nil, err
+		}
+		for rows.Next() {
+			item, err := scanRuntimeSkillDefinitionRow(rows)
+			if err != nil {
+				rows.Close()
+				return nil, err
+			}
+			items = append(items, item)
+			lastID = int64(item.SkillID)
+		}
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+		if len(items)-before < batchSize {
+			return items, nil
+		}
+	}
 }
 
 func (r *SkillRepository) MapUsableSkillIDs(ctx context.Context, skillIDs []uint32) (map[uint32]bool, error) {
