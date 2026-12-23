@@ -1,12 +1,7 @@
 [gd_scene format=3 uid="uid://b8af6df25lc6w"]
 
 [ext_resource type="Script" uid="uid://cl2sa1kluibbo" path="res://scripts/auth/login_scene.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://2bralxubrfgb" path="res://resources/ui/adventure_login.png" id="2_kgfph"]
 [ext_resource type="PackedScene" path="res://scenes/ui/common/dev_server_switcher.tscn" id="3_6e4jy"]
-
-[sub_resource type="AtlasTexture" id="LoginArt"]
-atlas = ExtResource("2_kgfph")
-region = Rect2(0, 319, 720, 556)
 
 [node name="LoginScene" type="Node" unique_id=348628404]
 script = ExtResource("1")
@@ -20,16 +15,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Cover" type="TextureRect" parent="UiLayer/PanelContainer"]
-clip_contents = true
-mouse_filter = 2
-texture = SubResource("LoginArt")
-stretch_mode = 6
-expand_mode = 1
-texture_filter = 1
-size_flags_vertical = 3
-layout_mode = 2
+alignment = 2
 
 [node name="LoginCard" type="PanelContainer" parent="UiLayer/PanelContainer" unique_id=1900771536]
 theme_type_variation = &"LoginCard"
