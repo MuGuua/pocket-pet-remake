@@ -78,11 +78,8 @@ func (h *QuestHandler) HandleQuestAccept(conn packetSender, packet *protocol.Pac
 		return sendError(conn, packet.Seq, errcode.WSCodeSessionInvalid, "session invalid")
 	}
 	ctx := context.Background()
-	before, err := listQuestSummaries(ctx, h.questService, playerID)
-	if err != nil {
-		return sendError(conn, packet.Seq, errcode.WSCodeWorldEnterFailed, "load quest state failed", err)
-	}
-	summary, err := h.questService.Accept(ctx, playerID, request.QuestID, request.NPCID)
+	// 操作前快照与接取共用一次状态加载，供后续差量推送对比。
+	before, summary, err := h.questService.AcceptWithBefore(ctx, playerID, request.QuestID, request.NPCID)
 	if err != nil {
 		return h.sendQuestDomainError(conn, packet.Seq, err)
 	}
@@ -113,11 +110,8 @@ func (h *QuestHandler) HandleQuestSubmit(conn packetSender, packet *protocol.Pac
 		return sendError(conn, packet.Seq, errcode.WSCodeSessionInvalid, "session invalid")
 	}
 	ctx := context.Background()
-	before, err := listQuestSummaries(ctx, h.questService, playerID)
-	if err != nil {
-		return sendError(conn, packet.Seq, errcode.WSCodeWorldEnterFailed, "load quest state failed", err)
-	}
-	result, err := h.questService.Submit(ctx, playerID, request.QuestID, request.NPCID)
+	// 操作前快照与交付共用一次状态加载，供后续差量推送对比。
+	before, result, err := h.questService.SubmitWithBefore(ctx, playerID, request.QuestID, request.NPCID)
 	if err != nil {
 		return h.sendQuestDomainError(conn, packet.Seq, err)
 	}
@@ -192,11 +186,9 @@ func (h *QuestHandler) HandleQuestTrack(conn packetSender, packet *protocol.Pack
 		return sendError(conn, packet.Seq, errcode.WSCodeSessionInvalid, "session invalid")
 	}
 	ctx := context.Background()
-	before, err := listQuestSummaries(ctx, h.questService, playerID)
+	// 操作前快照与追踪切换共用一次状态加载，供后续差量推送对比。
+	before, err := h.questService.TrackWithBefore(ctx, playerID, request.QuestID)
 	if err != nil {
-		return sendError(conn, packet.Seq, errcode.WSCodeWorldEnterFailed, "load quest state failed", err)
-	}
-	if err := h.questService.Track(ctx, playerID, request.QuestID); err != nil {
 		return h.sendQuestDomainError(conn, packet.Seq, err)
 	}
 
@@ -204,6 +196,37 @@ func (h *QuestHandler) HandleQuestTrack(conn packetSender, packet *protocol.Pack
 		Accepted: true,
 		Reason:   "track updated",
 		QuestID:  request.QuestID,
+	})
+	if err != nil {
+		return err
+	}
+	if err := conn.SendPacket(responsePacket); err != nil {
+		return err
+	}
+	return pushQuestDiff(ctx, conn, h.questService, playerID, before)
+}
+
+// HandleQuestAbandon 放弃任务（6051 -> 6052）。规则校验全部在 quest.Service.Abandon，
+// handler 只负责协议编排：回包后推送任务差量，让任务面板与追踪区同步刷新。
+func (h *QuestHandler) HandleQuestAbandon(conn packetSender, packet *protocol.Packet) error {
+	var request protocol.QuestAbandonReq
+	if err := protocol.UnmarshalBody(packet.Body, &request); err != nil || request.QuestID == 0 {
+		return sendError(conn, packet.Seq, errcode.WSCodeInvalidPacket, "invalid quest abandon body")
+	}
+	playerID, err := h.requirePlayerID(conn.ID())
+	if err != nil {
+		return sendError(conn, packet.Seq, errcode.WSCodeSessionInvalid, "session invalid")
+	}
+	ctx := context.Background()
+	// 操作前快照与放弃共用一次状态加载，供后续差量推送对比。
+	before, summary, err := h.questService.AbandonWithBefore(ctx, playerID, request.QuestID)
+	if err != nil {
+		return h.sendQuestDomainError(conn, packet.Seq, err)
+	}
+	responsePacket, err := protocol.NewJSONPacket(protocol.CmdQuestAbandonResp, packet.Seq, errcode.WSCodeSuccess, protocol.QuestAbandonResp{
+		Accepted: true,
+		Reason:   "quest abandoned",
+		Quest:    toProtocolQuestSummary(summary),
 	})
 	if err != nil {
 		return err
@@ -237,6 +260,8 @@ func (h *QuestHandler) sendQuestDomainError(conn packetSender, seq uint32, err e
 		reason = "quest accept npc mismatch"
 	case errors.Is(err, quest.ErrQuestSubmitNPCMismatch):
 		reason = "quest submit npc mismatch"
+	case errors.Is(err, quest.ErrQuestCannotAbandon):
+		reason = "quest cannot be abandoned"
 	}
 	packet, packetErr := protocol.NewJSONPacket(protocol.CmdErrorPush, seq, errcode.WSCodeSuccess, protocol.ErrorPush{
 		Code: errcode.WSCodeSuccess,

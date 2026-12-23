@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"time"
 
 	"pocket-pet-remake/server/internal/protocol"
 )
@@ -18,6 +19,7 @@ func isBagEquipCmd(cmd uint16) bool {
 		protocol.CmdWarehouseToBagReq, protocol.CmdWarehouseToBagResp,
 		protocol.CmdWalletQueryReq, protocol.CmdWalletQueryResp,
 		protocol.CmdBuyItemReq, protocol.CmdBuyItemResp,
+		protocol.CmdSellItemReq, protocol.CmdSellItemResp,
 		protocol.CmdPlayerEquipmentListReq, protocol.CmdPlayerEquipmentListResp,
 		protocol.CmdPlayerEquipReq, protocol.CmdPlayerEquipResp,
 		protocol.CmdPlayerUnequipReq, protocol.CmdPlayerUnequipResp,
@@ -62,6 +64,10 @@ func bagEquipCmdName(cmd uint16) string {
 		return "BUY_ITEM_REQ"
 	case protocol.CmdBuyItemResp:
 		return "BUY_ITEM_RESP"
+	case protocol.CmdSellItemReq:
+		return "SELL_ITEM_REQ"
+	case protocol.CmdSellItemResp:
+		return "SELL_ITEM_RESP"
 	case protocol.CmdPlayerEquipmentListReq:
 		return "PLAYER_EQUIPMENT_LIST_REQ"
 	case protocol.CmdPlayerEquipmentListResp:
@@ -124,4 +130,25 @@ func logBagEquipPacket(direction string, connID string, playerID uint64, cmd uin
 		seq,
 		string(body),
 	)
+}
+
+// 只观测主要查询命令，避免高频移动、广播和心跳产生逐包日志开销。
+func isTimedWSRequest(cmd uint16) bool {
+	switch cmd {
+	case protocol.CmdBagListReq, protocol.CmdPetListReq, protocol.CmdPetSkillDetailReq,
+		protocol.CmdPlayerProfileReq, protocol.CmdPlayerEquipmentListReq,
+		protocol.CmdNPCMenuReq, protocol.CmdEnterWorldReq:
+		return true
+	default:
+		return false
+	}
+}
+
+// 仅输出超过 200 毫秒的查询；耗时包含同步业务、SQL、编码和发送，不是纯 SQL 耗时。
+// 参数只含连接、命令、序号、包大小及单调耗时，不记录令牌或业务载荷。
+func logSlowWSRequest(logger *log.Logger, connID string, cmd uint16, seq uint32, requestBytes int, elapsed time.Duration) {
+	if elapsed < 200*time.Millisecond || !isTimedWSRequest(cmd) {
+		return
+	}
+	logger.Printf("[ws-timing] conn_id=%s cmd=%d seq=%d request_bytes=%d handler_us=%d", connID, cmd, seq, requestBytes, elapsed.Microseconds())
 }

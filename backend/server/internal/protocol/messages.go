@@ -16,6 +16,17 @@ type WsAuthResp struct {
 
 type HeartbeatReq struct {
 	ClientTimeMS int64 `json:"client_time_ms"`
+	RequestTimings []ClientRequestTiming `json:"request_timings,omitempty"`
+}
+
+// 客户端观测只用于运维，不参与游戏权威判定；服务端白名单和数量/数值边界另行校验。
+type ClientRequestTiming struct {
+	Cmd        uint16 `json:"cmd"`
+	TotalUS    int64  `json:"total_us"`
+	ResponseUS int64  `json:"response_us"`
+	DispatchUS int64  `json:"dispatch_us"`
+	Succeeded  bool   `json:"succeeded"`
+	TimedOut   bool   `json:"timed_out,omitempty"`
 }
 
 type HeartbeatResp struct {
@@ -113,6 +124,12 @@ type EntityBrief struct {
 	PlayerID   uint64 `json:"player_id"`
 	EntityType uint32 `json:"entity_type"`
 	Pos        Vec2i  `json:"pos"`
+	// AOI 首次可见时可携带最近确认的表现状态；旧消费者可忽略，非 AOI 摘要保持省略。
+	PrecisePos *Vec2i `json:"precise_pos,omitempty"`
+	Facing     *Vec2i `json:"facing,omitempty"`
+	Moving     *bool  `json:"moving,omitempty"`
+	ClientTick int64  `json:"client_tick,omitempty"`
+
 	Dir        uint32 `json:"dir"`
 	Speed      uint32 `json:"speed"`
 	Name       string `json:"name"`
@@ -256,12 +273,19 @@ type PetAllocateAttrResp struct {
 	Pet PetDetail `json:"pet"`
 }
 
-// PetListReq 拉取宠物列表摘要；完整属性需再按 pet_uid 请求 PetSkillDetailReq。
-type PetListReq struct{}
+// 宠物列表请求默认只取摘要；打开面板时可合并单只完整详情，减少一次网络往返。
+type PetListReq struct {
+	// 打开面板时可合并单只详情；默认仍只返回轻量摘要，兼容旧客户端。
+	IncludeSelectedDetail bool `json:"include_selected_detail,omitempty"`
+	// 优先选择的自有宠物；零值或已不存在时由列表第一只兜底，不读取其他玩家宠物。
+	SelectedPetUID uint64 `json:"selected_pet_uid,omitempty"`
+}
 
 type PetListResp struct {
 	Pets   []PetDetail `json:"pets"`
 	Lineup []PetBrief  `json:"lineup"`
+	// 仅显式请求合并详情且列表非空时返回；沿用单只详情的完整属性和富文本技能。
+	SelectedPet *PetDetail `json:"selected_pet,omitempty"`
 }
 
 type PetUpdatePush struct {
@@ -578,6 +602,9 @@ type EntityMovePush struct {
 	Speed  uint32 `json:"speed"`
 	// ServerTick 是该权威移动状态在服务端生成时的单调时间基线。
 	ServerTick int64 `json:"server_tick"`
+	// ClientTick 原样转发移动者上报时的客户端单调时钟毫秒数，观察端据此做快照插值，消除网络抖动造成的卡顿。
+	// 服务端生成的移动（如快速传送）没有客户端采样时间，保持零值，观察端回退为本地接收时间。
+	ClientTick int64 `json:"client_tick,omitempty"`
 }
 
 // EntityEnterPush 通知同场景客户端创建一个新进入视野的实体。
@@ -764,7 +791,15 @@ type BattleActorSnapshot struct {
 	Skills        []BattleSkillSnapshot `json:"skills"`
 	SkillIDs      []uint32              `json:"skill_ids"`
 	StatusIDs     []uint32              `json:"status_ids"`
+	Statuses      []BattleStatusSnapshot `json:"statuses"`
 	LineupIndex   uint32                `json:"lineup_index"`
+}
+
+// BattleStatusSnapshot 是单位身上一个生效中的状态，供客户端绘制状态图标与剩余回合。
+// 与 StatusIDs 同源同序（按 StatusID 升序），StatusIDs 保留给旧客户端兼容。
+type BattleStatusSnapshot struct {
+	StatusID        uint32 `json:"status_id"`
+	RemainingRounds uint32 `json:"remaining_rounds"`
 }
 
 type BattleSkillSnapshot struct {
@@ -837,6 +872,7 @@ type BattleActorState struct {
 	Dead       bool     `json:"dead"`
 	CanAct     bool     `json:"can_act"`
 	StatusIDs  []uint32 `json:"status_ids"`
+	Statuses   []BattleStatusSnapshot `json:"statuses"`
 	ChargeDone bool     `json:"charge_done"`
 }
 
@@ -1068,6 +1104,12 @@ type ContainerItemSnapshot struct {
 	IsDamaged           bool                         `json:"is_damaged,omitempty"`
 	Usable              bool                         `json:"usable"`
 	CanDrop             bool                         `json:"can_drop"`
+	// EnteredAtUS 为物品进入当前容器的时间（Unix 微秒）。背包与仓库按它升序展示，同一时间再按 slot_index；
+	// 客户端本地分页、乐观更新必须使用同一规则，保证与服务端 BAG_LIST 结果一致。
+	EnteredAtUS int64 `json:"entered_at_us"`
+	// CanSell / SellPriceCopper 只用于商店出售页展示，最终以 5111 服务端校验为准。
+	CanSell             bool                         `json:"can_sell"`
+	SellPriceCopper     uint64                       `json:"sell_price_copper"`
 	TargetType          string                       `json:"target_type"`
 	EffectType          string                       `json:"effect_type"`
 	EquipSlot           string                       `json:"equip_slot,omitempty"`
@@ -1195,6 +1237,26 @@ type BuyItemResp struct {
 	Wallet   WalletSnapshot `json:"wallet"`
 }
 
+// SellItemReq 是背包物品出售请求（5111）。
+// shop_id 为附近商店 NPC 的实体 ID，沿用购买链路的距离与菜单校验；
+// 价格完全由服务端按 item_definition.sell_price_copper 计算，客户端不传价格。
+type SellItemReq struct {
+	ShopID    uint64 `json:"shop_id"`
+	SlotIndex uint32 `json:"slot_index"`
+	ItemID    uint64 `json:"item_id"`
+	Quantity  uint64 `json:"quantity"`
+}
+
+// SellItemResp 是出售成功回包（5112）；背包与钱包最新快照另走 5011 / 5091 推送。
+type SellItemResp struct {
+	ShopID    uint64         `json:"shop_id"`
+	SlotIndex uint32         `json:"slot_index"`
+	ItemID    uint64         `json:"item_id"`
+	Quantity  uint64         `json:"quantity"`
+	Income    CurrencyCost   `json:"income"`
+	Wallet    WalletSnapshot `json:"wallet"`
+}
+
 type QuestListReq struct{}
 
 type QuestObjectiveGuide struct {
@@ -1240,6 +1302,10 @@ type QuestSummary struct {
 	CompletionPromptText string                `json:"completion_prompt_text,omitempty"`
 	Objectives           []QuestObjectiveState `json:"objectives"`
 	Rewards              []QuestReward         `json:"rewards,omitempty"`
+	// CanAbandon 表示当前是否允许放弃该任务，客户端据此显示「放弃」按钮。
+	CanAbandon bool `json:"can_abandon"`
+	// NextRefreshAtMS 为已完成的可重复任务下次重置时间（毫秒时间戳），0 表示不刷新。
+	NextRefreshAtMS int64 `json:"next_refresh_at_ms,omitempty"`
 }
 
 type QuestListResp struct {
@@ -1284,6 +1350,18 @@ type QuestSubmitResp struct {
 	LevelUpBonus         *LevelUpBonus `json:"level_up_bonus,omitempty"`
 	ClientAnimationKey   string        `json:"client_animation_key,omitempty"`
 	CompletionPromptText string        `json:"completion_prompt_text,omitempty"`
+}
+
+// QuestAbandonReq 是放弃任务请求（6051）；只允许放弃模板 can_abandon=true、非自动接取的进行中任务。
+type QuestAbandonReq struct {
+	QuestID uint64 `json:"quest_id"`
+}
+
+// QuestAbandonResp 是放弃任务回包（6052）；quest 为放弃后的权威任务状态。
+type QuestAbandonResp struct {
+	Accepted bool         `json:"accepted"`
+	Reason   string       `json:"reason"`
+	Quest    QuestSummary `json:"quest"`
 }
 
 type QuestTrackReq struct {

@@ -17,10 +17,28 @@ const (
 
 type Service struct {
 	repo Repository
+	// now 返回当前时间；测试可替换以验证跨日刷新，生产使用服务器本地时间。
+	now func() time.Time
 }
 
 func NewService(repo Repository) *Service {
-	return &Service{repo: repo}
+	return &Service{repo: repo, now: time.Now}
+}
+
+// SetClock 替换服务内部时钟，仅供测试验证刷新时刻使用。
+func (s *Service) SetClock(now func() time.Time) {
+	if s == nil || now == nil {
+		return
+	}
+	s.now = now
+}
+
+// currentTime 返回当前时间，未设置时钟时回退到 time.Now。
+func (s *Service) currentTime() time.Time {
+	if s == nil || s.now == nil {
+		return time.Now()
+	}
+	return s.now()
 }
 
 // ListAdminTemplates 返回后台任务模板列表。
@@ -185,24 +203,62 @@ func (s *Service) DeleteAdminPlayerQuest(ctx context.Context, recordID uint64) e
 	return s.repo.DeletePlayerQuestForAdmin(ctx, recordID)
 }
 
+// List 返回玩家全部任务摘要与当前追踪任务。
 func (s *Service) List(ctx context.Context, playerID uint64) ([]Summary, uint64, error) {
-	templates, playerQuestMap, playerObjectiveMap, err := s.loadState(ctx, playerID)
+	snap, err := s.loadSnapshot(ctx, playerID)
 	if err != nil {
 		return nil, 0, err
+	}
+	summaries, trackedQuestID := snap.summaries()
+	return summaries, trackedQuestID, nil
+}
+
+// stateSnapshot 是一次请求内加载的玩家任务权威状态，可在「操作前快照」与操作本身之间复用，
+// 避免同一次接取 / 交付 / 追踪 / 放弃把模板、玩家任务、目标与开启条件事实重复读取多遍。
+type stateSnapshot struct {
+	templates  []Template
+	byID       map[uint64]*Template
+	quests     map[uint64]*PlayerQuest
+	objectives map[uint64][]PlayerObjective
+	facts      AcceptConditionFacts
+}
+
+// loadSnapshot 加载任务状态（含到期刷新与自动接取），与 List 的口径完全一致。
+func (s *Service) loadSnapshot(ctx context.Context, playerID uint64) (*stateSnapshot, error) {
+	templates, playerQuestMap, playerObjectiveMap, err := s.loadState(ctx, playerID)
+	if err != nil {
+		return nil, err
 	}
 	facts, err := s.repo.LoadAcceptConditionFacts(ctx, playerID)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 	if _, err := s.materializeAutoAcceptedQuests(ctx, playerID, templates, playerQuestMap, playerObjectiveMap, facts); err != nil {
-		return nil, 0, err
+		return nil, err
 	}
+	byID := make(map[uint64]*Template, len(templates))
+	for index := range templates {
+		byID[templates[index].QuestID] = &templates[index]
+	}
+	return &stateSnapshot{templates: templates, byID: byID, quests: playerQuestMap, objectives: playerObjectiveMap, facts: facts}, nil
+}
 
-	summaries := make([]Summary, 0, len(templates))
+// template 按任务 ID 取模板；不存在（含已停用）时返回 ErrQuestTemplateNotFound。
+func (snap *stateSnapshot) template(questID uint64) (*Template, error) {
+	template := snap.byID[questID]
+	if template == nil {
+		return nil, ErrQuestTemplateNotFound
+	}
+	return template, nil
+}
+
+// summaries 由快照生成全部任务摘要与追踪任务 ID，规则与原 List 一致。
+func (snap *stateSnapshot) summaries() ([]Summary, uint64) {
+	summaries := make([]Summary, 0, len(snap.templates))
 	var trackedQuestID uint64
-	completed := completedQuestSet(playerQuestMap)
-	for _, template := range templates {
-		summary := buildSummary(template, playerQuestMap[template.QuestID], playerObjectiveMap[template.QuestID], completed, facts)
+	completed := completedQuestSet(snap.quests)
+	for _, template := range snap.templates {
+		summary := buildSummary(template, snap.quests[template.QuestID], snap.objectives[template.QuestID], completed, snap.facts)
 		if summary.Tracked {
 			trackedQuestID = summary.QuestID
 		}
@@ -216,31 +272,44 @@ func (s *Service) List(ctx context.Context, playerID uint64) ([]Summary, uint64,
 			}
 		}
 	}
-	return summaries, trackedQuestID, nil
+	return summaries, trackedQuestID
 }
 
 func (s *Service) Accept(ctx context.Context, playerID uint64, questID uint64, npcID uint64) (Summary, error) {
-	template, playerQuestMap, playerObjectiveMap, err := s.loadSingle(ctx, playerID, questID)
+	_, summary, err := s.AcceptWithBefore(ctx, playerID, questID, npcID)
+	return summary, err
+}
+
+// AcceptWithBefore 接取任务，并返回操作前的全部任务摘要（供 handler 计算差量推送）。
+// 操作前快照与接取共用同一次状态加载。
+func (s *Service) AcceptWithBefore(ctx context.Context, playerID uint64, questID uint64, npcID uint64) ([]Summary, Summary, error) {
+	snap, err := s.loadSnapshot(ctx, playerID)
+	if err != nil {
+		return nil, Summary{}, err
+	}
+	before, _ := snap.summaries()
+	summary, err := s.acceptIn(ctx, snap, playerID, questID, npcID)
+	return before, summary, err
+}
+
+func (s *Service) acceptIn(ctx context.Context, snap *stateSnapshot, playerID uint64, questID uint64, npcID uint64) (Summary, error) {
+	template, err := snap.template(questID)
 	if err != nil {
 		return Summary{}, err
 	}
 	if template.AcceptMode == "NPC" && template.StartNPCID != 0 && template.StartNPCID != npcID {
 		return Summary{}, ErrQuestAcceptNPCMismatch
 	}
-
-	completed := completedQuestSet(playerQuestMap)
-	facts, err := s.repo.LoadAcceptConditionFacts(ctx, playerID)
-	if err != nil {
-		return Summary{}, err
-	}
-	existing := playerQuestMap[questID]
+	completed := completedQuestSet(snap.quests)
+	facts := snap.facts
+	existing := snap.quests[questID]
 	if !isUnlocked(template, completed, facts) {
 		return Summary{}, ErrQuestLocked
 	}
 	// 接取请求可能因网络重试或剧情节点重放重复到达。
 	// 已经接取、待提交或已完成的任务必须直接返回当前权威进度，不能重新初始化目标。
 	if existing != nil && (existing.State == StateAccepted || existing.State == StateReadyToSubmit || existing.State == StateCompleted) {
-		return buildSummary(*template, existing, playerObjectiveMap[questID], completed, facts), nil
+		return buildSummary(*template, existing, snap.objectives[questID], completed, facts), nil
 	}
 
 	tracked := template.AutoTrack
@@ -252,19 +321,7 @@ func (s *Service) Accept(ctx context.Context, playerID uint64, questID uint64, n
 	}); err != nil {
 		return Summary{}, err
 	}
-
-	objectives := make([]PlayerObjective, 0, len(template.Objectives))
-	for _, objective := range template.Objectives {
-		objectives = append(objectives, PlayerObjective{
-			PlayerID:     playerID,
-			QuestID:      questID,
-			ObjectiveID:  objective.ObjectiveID,
-			Description:  objective.Description,
-			CurrentValue: 0,
-			TargetValue:  objective.TargetValue,
-			Completed:    false,
-		})
-	}
+	objectives := buildInitialObjectives(playerID, *template)
 	if err := s.repo.ReplacePlayerObjectives(ctx, playerID, questID, objectives); err != nil {
 		return Summary{}, err
 	}
@@ -273,17 +330,33 @@ func (s *Service) Accept(ctx context.Context, playerID uint64, questID uint64, n
 			return Summary{}, err
 		}
 	}
-	refreshedObjectives := make([]PlayerObjective, 0, len(objectives))
-	refreshedObjectives = append(refreshedObjectives, objectives...)
 	playerQuest := &PlayerQuest{PlayerID: playerID, QuestID: questID, State: StateAccepted, Tracked: tracked}
-	return buildSummary(*template, playerQuest, refreshedObjectives, completed, facts), nil
+	return buildSummary(*template, playerQuest, objectives, completed, facts), nil
 }
 
 func (s *Service) Submit(ctx context.Context, playerID uint64, questID uint64, npcID uint64) (SubmitResult, error) {
-	template, playerQuestMap, playerObjectiveMap, err := s.loadSingle(ctx, playerID, questID)
+	_, result, err := s.SubmitWithBefore(ctx, playerID, questID, npcID)
+	return result, err
+}
+
+// SubmitWithBefore 交付任务，并返回操作前的全部任务摘要；两者共用同一次状态加载。
+func (s *Service) SubmitWithBefore(ctx context.Context, playerID uint64, questID uint64, npcID uint64) ([]Summary, SubmitResult, error) {
+	snap, err := s.loadSnapshot(ctx, playerID)
+	if err != nil {
+		return nil, SubmitResult{}, err
+	}
+	before, _ := snap.summaries()
+	result, err := s.submitIn(ctx, snap, playerID, questID, npcID)
+	return before, result, err
+}
+
+func (s *Service) submitIn(ctx context.Context, snap *stateSnapshot, playerID uint64, questID uint64, npcID uint64) (SubmitResult, error) {
+	template, err := snap.template(questID)
 	if err != nil {
 		return SubmitResult{}, err
 	}
+	playerQuestMap := snap.quests
+	playerObjectiveMap := snap.objectives
 	if template.SubmitMode == "NPC" && template.SubmitNPCID != 0 && template.SubmitNPCID != npcID {
 		return SubmitResult{}, ErrQuestSubmitNPCMismatch
 	}
@@ -316,8 +389,16 @@ func (s *Service) Submit(ctx context.Context, playerID uint64, questID uint64, n
 	if err := s.repo.ReplacePlayerObjectives(ctx, playerID, questID, objectives); err != nil {
 		return SubmitResult{}, err
 	}
+	completedAt := s.currentTime()
+	nextRefreshAt := NextRefreshTime(*template, completedAt)
+	if nextRefreshAt != nil {
+		// 可重复任务在交付时就写好下次重置时间，后续加载任务列表时据此自动重置。
+		if err := s.repo.SetQuestNextRefreshAt(ctx, playerID, questID, nextRefreshAt); err != nil {
+			return SubmitResult{}, err
+		}
+	}
 
-	playerQuest := &PlayerQuest{PlayerID: playerID, QuestID: questID, State: StateCompleted, Tracked: existing.Tracked}
+	playerQuest := &PlayerQuest{PlayerID: playerID, QuestID: questID, State: StateCompleted, Tracked: existing.Tracked, CompletedAt: &completedAt, NextRefreshAt: nextRefreshAt}
 	completed := completedQuestSet(playerQuestMap)
 	completed[questID] = true
 	return SubmitResult{
@@ -336,14 +417,56 @@ func (s *Service) RevertCompletedQuestToReady(ctx context.Context, playerID uint
 }
 
 func (s *Service) Track(ctx context.Context, playerID uint64, questID uint64) error {
-	template, _, _, err := s.loadSingle(ctx, playerID, questID)
+	_, err := s.TrackWithBefore(ctx, playerID, questID)
+	return err
+}
+
+// TrackWithBefore 切换追踪任务，并返回操作前的全部任务摘要；两者共用同一次状态加载。
+func (s *Service) TrackWithBefore(ctx context.Context, playerID uint64, questID uint64) ([]Summary, error) {
+	snap, err := s.loadSnapshot(ctx, playerID)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if template == nil {
-		return ErrQuestTemplateNotFound
+	before, _ := snap.summaries()
+	if _, err := snap.template(questID); err != nil {
+		return before, err
 	}
-	return s.repo.SetTrackedQuest(ctx, playerID, questID)
+	return before, s.repo.SetTrackedQuest(ctx, playerID, questID)
+}
+
+func (s *Service) Abandon(ctx context.Context, playerID uint64, questID uint64) (Summary, error) {
+	_, summary, err := s.AbandonWithBefore(ctx, playerID, questID)
+	return summary, err
+}
+
+// AbandonWithBefore 放弃任务，并返回操作前的全部任务摘要；两者共用同一次状态加载。
+func (s *Service) AbandonWithBefore(ctx context.Context, playerID uint64, questID uint64) ([]Summary, Summary, error) {
+	snap, err := s.loadSnapshot(ctx, playerID)
+	if err != nil {
+		return nil, Summary{}, err
+	}
+	before, _ := snap.summaries()
+	summary, err := s.abandonIn(ctx, snap, playerID, questID)
+	return before, summary, err
+}
+
+func (s *Service) abandonIn(ctx context.Context, snap *stateSnapshot, playerID uint64, questID uint64) (Summary, error) {
+	template, err := snap.template(questID)
+	if err != nil {
+		return Summary{}, err
+	}
+	playerQuestMap := snap.quests
+	existing := playerQuestMap[questID]
+	if !canAbandon(*template, existing) {
+		return Summary{}, ErrQuestCannotAbandon
+	}
+	if err := s.repo.ResetPlayerQuest(ctx, playerID, questID); err != nil {
+		return Summary{}, err
+	}
+	facts := snap.facts
+	reset := &PlayerQuest{PlayerID: playerID, QuestID: questID, State: StateAvailable, CompletedAt: existing.CompletedAt}
+	playerQuestMap[questID] = reset
+	return buildSummary(*template, reset, nil, completedQuestSet(playerQuestMap), facts), nil
 }
 
 func (s *Service) HandleEvent(ctx context.Context, event Event) ([]Summary, error) {
@@ -479,7 +602,11 @@ func (s *Service) materializeAutoAcceptedQuests(ctx context.Context, playerID ui
 	completed := completedQuestSet(playerQuestMap)
 	autoAcceptedQuestIDs := make([]uint64, 0)
 	for _, template := range templates {
-		if playerQuestMap[template.QuestID] != nil || template.AcceptMode != "AUTO" || !isUnlocked(&template, completed, facts) {
+		// 已有记录的任务不重复自动接取；但可重复任务重置后记录状态为 AVAILABLE，需要再次自动接取。
+		if existing := playerQuestMap[template.QuestID]; existing != nil && existing.State != StateAvailable {
+			continue
+		}
+		if template.AcceptMode != "AUTO" || !isUnlocked(&template, completed, facts) {
 			continue
 		}
 		tracked := template.AutoTrack
@@ -534,28 +661,41 @@ func (s *Service) loadState(ctx context.Context, playerID uint64) ([]Template, m
 	for _, objective := range playerObjectives {
 		playerObjectiveMap[objective.QuestID] = append(playerObjectiveMap[objective.QuestID], objective)
 	}
+	if err := s.resetDueRepeatableQuests(ctx, playerID, templates, playerQuestMap, playerObjectiveMap); err != nil {
+		return nil, nil, nil, err
+	}
 	return templates, playerQuestMap, playerObjectiveMap, nil
 }
 
-func (s *Service) loadSingle(ctx context.Context, playerID uint64, questID uint64) (*Template, map[uint64]*PlayerQuest, map[uint64][]PlayerObjective, error) {
-	template, err := s.repo.FindTemplateByQuestID(ctx, questID)
-	if err != nil {
-		return nil, nil, nil, err
+// resetDueRepeatableQuests 在任何任务读写前惰性刷新：已完成且到达 next_refresh_at 的可重复任务
+// 重置为 AVAILABLE 并清空目标。惰性刷新不需要定时器，玩家下次打开任务、触发事件或交互时自然生效，
+// 离线玩家也不会被批量扫描。
+func (s *Service) resetDueRepeatableQuests(ctx context.Context, playerID uint64, templates []Template, playerQuestMap map[uint64]*PlayerQuest, playerObjectiveMap map[uint64][]PlayerObjective) error {
+	now := s.currentTime()
+	for _, template := range templates {
+		current := playerQuestMap[template.QuestID]
+		if !shouldResetRepeatable(template, current, now) {
+			continue
+		}
+		if err := s.repo.ResetPlayerQuest(ctx, playerID, template.QuestID); err != nil {
+			return err
+		}
+		playerQuestMap[template.QuestID] = &PlayerQuest{
+			PlayerID:    playerID,
+			QuestID:     template.QuestID,
+			State:       StateAvailable,
+			CompletedAt: current.CompletedAt,
+		}
+		delete(playerObjectiveMap, template.QuestID)
 	}
-	if template == nil {
-		return nil, nil, nil, ErrQuestTemplateNotFound
-	}
-	_, playerQuestMap, playerObjectiveMap, err := s.loadState(ctx, playerID)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	return template, playerQuestMap, playerObjectiveMap, nil
+	return nil
 }
 
 func completedQuestSet(playerQuestMap map[uint64]*PlayerQuest) map[uint64]bool {
 	result := make(map[uint64]bool, len(playerQuestMap))
 	for questID, value := range playerQuestMap {
-		if value != nil && value.State == StateCompleted {
+		// 可重复任务重置后 state 回到 AVAILABLE，但 completed_at 保留，后置任务仍视其为已完成。
+		if value != nil && (value.State == StateCompleted || value.CompletedAt != nil) {
 			result[questID] = true
 		}
 	}
@@ -702,7 +842,17 @@ func buildSummary(template Template, playerQuest *PlayerQuest, objectives []Play
 		CompletionPromptText: template.CompletionPromptText,
 		Objectives:           objectiveSummaries,
 		Rewards:              collectSupportedRewards(template.Rewards),
+		CanAbandon:           canAbandon(template, playerQuest),
+		NextRefreshAt:        summaryNextRefreshAt(state, playerQuest),
 	}
+}
+
+// summaryNextRefreshAt 只在已完成状态下返回下次刷新时间，其它状态没有展示意义。
+func summaryNextRefreshAt(state string, playerQuest *PlayerQuest) *time.Time {
+	if state != StateCompleted || playerQuest == nil {
+		return nil
+	}
+	return playerQuest.NextRefreshAt
 }
 
 func buildInitialObjectives(playerID uint64, template Template) []PlayerObjective {

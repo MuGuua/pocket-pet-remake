@@ -123,15 +123,49 @@ theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 horizontal_alignment = 2
 
-[node name="GoodsScroll" type="ScrollContainer" parent="Root/Panel/Layout"]
+[node name="TabRow" type="HBoxContainer" parent="Root/Panel/Layout" unique_id=1593304380]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BuyTabButton" type="Button" parent="Root/Panel/Layout/TabRow" unique_id=1593304381]
+theme_override_font_sizes/font_size = 30
+size_flags_horizontal = 3
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "购买"
+
+[node name="SellTabButton" type="Button" parent="Root/Panel/Layout/TabRow" unique_id=1593304382]
+theme_override_font_sizes/font_size = 30
+size_flags_horizontal = 3
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+toggle_mode = true
+text = "出售"
+
+[node name="ListScroll" type="ScrollContainer" parent="Root/Panel/Layout" unique_id=1593304383]
+vertical_scroll_mode = 1
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="GoodsContainer" type="VBoxContainer" parent="Root/Panel/Layout/GoodsScroll" unique_id=186687862]
-size_flags_horizontal = 3
+[node name="ListBox" type="VBoxContainer" parent="Root/Panel/Layout/ListScroll" unique_id=1593304384]
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 3
+
+[node name="GoodsContainer" type="VBoxContainer" parent="Root/Panel/Layout/ListScroll/ListBox" unique_id=186687862]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SellContainer" type="VBoxContainer" parent="Root/Panel/Layout/ListScroll/ListBox" unique_id=1593304385]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="StatusLabel" type="Label" parent="Root/Panel/Layout" unique_id=1593304376]
 theme_override_font_sizes/font_size = 25
@@ -144,3 +178,7 @@ button_label = "关闭"
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+
+[node name="SellTemplate" parent="Root/Panel/Layout/ListScroll/ListBox/SellContainer" instance=ExtResource("3_wv165")]
+visible = false
+layout_mode = 2

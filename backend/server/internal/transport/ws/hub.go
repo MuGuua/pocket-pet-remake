@@ -67,6 +67,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	wsConn.SetReadLimit(1 << 20)
 	if !h.registerConnection(conn) {
 		_ = conn.Close()
+		<-conn.writerDone
 		return
 	}
 	defer h.unregisterConnection(conn.ID())
@@ -202,6 +203,8 @@ func (h *Hub) serveConn(conn *Connection) {
 		close(stop)
 		_ = conn.Close()
 		<-done
+		// 等待读写协程全部退出，再注销该连接。
+		<-conn.writerDone
 		h.sessionService.Disconnect(conn.ID())
 	}()
 

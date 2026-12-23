@@ -6,6 +6,8 @@ signal bag_updated(count: int)
 signal container_snapshot_applied(container_type: String)
 # 商店购买回包到达后向外广播完整载荷。
 signal buy_item_responded(payload: Dictionary)
+## 商店出售回包（5112）到达后向外广播完整载荷；背包变化由随后的 5011 推送写入 GameState。
+signal sell_item_responded(payload: Dictionary)
 # 丢弃物品成功回包到达后向外广播完整载荷；UI 仍需等待后续容器快照刷新后再结束 loading。
 signal drop_item_responded(payload: Dictionary)
 
@@ -28,7 +30,10 @@ func handle_bag_update(payload: Dictionary) -> void:
             int(payload.get("max_capacity", 0)),
             int(payload.get("used_slots", -1))
         )
-        _refresh_paginated_bag_page_if_needed(container_type)
+        # 整包推送已在 GameState 中按当前页与分类重算完毕，无需再补拉；
+        # 只有不完整的旧式增量推送才回退到补拉当前页。
+        if not GameState.is_full_container_push(updates, int(payload.get("capacity", 0))):
+            _refresh_paginated_bag_page_if_needed(container_type)
         _emit_bag_updated()
         if not updates.is_empty():
             container_snapshot_applied.emit(container_type)
@@ -53,7 +58,7 @@ func handle_drop_item_response(payload: Dictionary) -> void:
 
 # 处理仓库等其他容器的完整快照响应。
 func handle_container_list(payload: Dictionary) -> void:
-    _apply_container_payload(payload)
+    _apply_container_payload(payload, true)
 
 
 # 处理钱包独立查询响应。
@@ -72,12 +77,27 @@ func handle_buy_item_response(payload: Dictionary) -> void:
     buy_item_responded.emit(payload)
 
 
-func _apply_container_payload(payload: Dictionary) -> void:
+## 处理出售回包：先写入服务端返回的钱包快照，再通知商店面板刷新收入提示。
+## payload 为 SellItemResp，包含 income 与最新 wallet。
+func handle_sell_item_response(payload: Dictionary) -> void:
+    _apply_wallet_payload(payload)
+    sell_item_responded.emit(payload)
+
+
+## full_container 为 true 表示载荷是完整容器（CONTAINER_LIST），不是分页背包（BAG_LIST）。
+func _apply_container_payload(payload: Dictionary, full_container: bool = false) -> void:
     var container_variant: Variant = payload.get("container", {})
     var applied_container_type: String = "bag"
     if container_variant is Dictionary and not container_variant.is_empty():
-        applied_container_type = str(container_variant.get("container_type", "bag"))
-        GameState.set_container_snapshot(container_variant)
+        var container: Dictionary = (container_variant as Dictionary).duplicate(true)
+        applied_container_type = str(container.get("container_type", "bag"))
+        if full_container:
+            # CONTAINER_LIST 不分页，但服务端仍会回填 page=1、page_size=物品数。
+            # 保留这些字段会让 GameState 把它当成分页背包，后续整包推送时按旧物品数切片，
+            # 导致从仓库取出的物品在背包区被截断。完整容器一律去掉分页字段。
+            for key: String in ["page", "page_size", "category", "total_items"]:
+                container.erase(key)
+        GameState.set_container_snapshot(container)
     else:
         # 兼容旧协议仍然直接返回 items 数组的情况。
         var items_variant: Variant = payload.get("items", [])

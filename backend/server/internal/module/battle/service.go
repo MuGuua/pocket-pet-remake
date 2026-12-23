@@ -1717,6 +1717,13 @@ func (b *activeBattle) resolveDamageSkill(actor *actorRuntime, target *actorRunt
 		}
 	}
 
+	// 《战斗系统规则》6. 控制效果：昏睡在受到攻击后解除。
+	// 必须放在实际扣血之后、后续被动与状态结算之前，这样本次攻击照常生效，
+	// 而下一次该单位行动时已经不再处于昏睡。
+	if actualDamage > 0 {
+		events = append(events, b.wakeFromSleep(target)...)
+	}
+
 	if allowLifesteal && actualDamage > 0 && actor.lifestealPct > 0 && !actor.isDead() {
 		healAmount := maxInt32(int32(actualDamage)*int32(actor.lifestealPct)/100, 1)
 		restored := actor.restoreHP(healAmount)
@@ -1893,13 +1900,17 @@ func (b *activeBattle) applyOnHitStatuses(actor *actorRuntime, target *actorRunt
 	}
 	if chancePct := resolveSignatureStatusApplyChance(skill.ControlChancePct, skill.ControlPower, statusApplyResistPct(target, skill.ControlStatusID)); chancePct > 0 && skill.ControlStatusID != 0 && b.rollChance(chancePct, actor.actorID+71, target.actorID+73) {
 		profile := defaultStatusProfile(skill.ControlStatusID)
-		if target.applyStatusWithProfile(skill.ControlStatusID, skill.ControlRounds, 0, profile) {
+		// control_status_power 是该控制状态自身的强度参数：麻痹用它表达「抗性降至百分之多少」。
+		// potency 为 0 时由状态自身默认值兜底，保持旧配置的行为不变。
+		potency := int32(skill.ControlStatusPower)
+		if target.applyStatusWithProfile(skill.ControlStatusID, skill.ControlRounds, potency, profile) {
 			events = append(events, Event{
 				EventType: EventTypeApplyStatus,
 				SourceID:  actor.actorID,
 				TargetID:  target.actorID,
 				SkillID:   skillID,
 				StateID:   skill.ControlStatusID,
+				Value:     potency,
 				Label:     target.name + statusApplyLabel(skill.ControlStatusID),
 			})
 		}
@@ -1958,6 +1969,24 @@ func (b *activeBattle) resolveActorTurnEndStatusTicks(actor *actorRuntime) []Eve
 		}
 	}
 	return events
+}
+
+// wakeFromSleep 在目标受到实际伤害后解除其昏睡状态。
+// 《战斗系统规则》规定昏睡单位无法行动，但受到攻击会立即醒来；伤害本身仍然照常生效。
+// 返回的事件用于向客户端展示解除提示，未处于昏睡时返回 nil。
+func (b *activeBattle) wakeFromSleep(target *actorRuntime) []Event {
+	if target == nil || target.isDead() || !target.hasStatus(StatusSleep) {
+		return nil
+	}
+	// 目标已经倒下时保留状态，避免死亡动画期间出现「醒来」的错误提示。
+	delete(target.statuses, StatusSleep)
+	target.refreshStatusDerivedModifiers()
+	return []Event{{
+		EventType: EventTypeStatusTick,
+		TargetID:  target.actorID,
+		StateID:   StatusSleep,
+		Label:     target.name + " 受到攻击，从昏睡中醒来。",
+	}}
 }
 
 func (b *activeBattle) expireActorStatuses(actor *actorRuntime) {
@@ -2170,6 +2199,7 @@ func (b *activeBattle) snapshotActorStates() []ActorState {
 			Dead:       actor.isDead(),
 			CanAct:     !actor.isDead() && !actor.isActionBlocked(),
 			StatusIDs:  actor.statusIDs(),
+			Statuses:   actor.statusSnapshots(),
 			ChargeDone: !b.isPendingActor(actor.actorID),
 		})
 	}
@@ -2685,6 +2715,7 @@ func (a *actorRuntime) toSnapshot() ActorSnapshot {
 		Skills:             skillSnapshots,
 		SkillIDs:           skillIDsForClientSnapshot(a.skillIDs),
 		StatusIDs:          a.statusIDs(),
+		Statuses:           a.statusSnapshots(),
 		LineupIndex:        a.lineupIndex,
 	}
 }
@@ -2710,13 +2741,66 @@ func (a *actorRuntime) effectiveSpeed() uint32 {
 	return uint32(maxInt32(a.effectiveStats().Speed, 0))
 }
 
-func (a *actorRuntime) damageAgainst(target *actorRuntime, skill skillDef, _ uint64, _ uint32) (int32, bool) {
+// critChancePct 计算本次攻击的暴击概率。
+// 口径为「攻击者暴击率 - 目标抗致命」，并限制在 0~100；抗致命用于抵消对手的暴击率。
+func critChancePct(attackerStats effectiveStats, targetStats effectiveStats) uint32 {
+	chance := int32(attackerStats.CritRatePct) - int32(targetStats.CritResistPct)
+	if chance <= 0 {
+		return 0
+	}
+	if chance > 100 {
+		return 100
+	}
+	return uint32(chance)
+}
+
+// rollCrit 用同一套「战斗 ID + 回合 + 双方单位 ID」种子做确定性掷骰，
+// 保证同一回合对同一目标的重放、补帧和测试复算得到完全一致的暴击结果。
+func rollCrit(battleID uint64, round uint32, attackerID uint64, targetID uint64, chancePct uint32) bool {
+	if chancePct == 0 {
+		return false
+	}
+	if chancePct >= 100 {
+		return true
+	}
+	rng := rand.New(rand.NewSource(int64(battleID) + int64(round)*173 + int64(attackerID)*7 + int64(targetID)))
+	return uint32(rng.Intn(100)) < chancePct
+}
+
+// critDamageMultiplierPct 返回本次暴击实际使用的爆伤倍率（百分比）。
+// 多面板技能不走口袋伤害公式，但抗爆伤规则必须与其它伤害路径保持一致，因此单独抽出入口。
+func critDamageMultiplierPct(attackerStats effectiveStats, targetStats effectiveStats, skill skillDef) int64 {
+	return critMultiplierPct(pocketDamageInput{
+		CritDmg:      attackerStats.CritDmgPct,
+		SkillCritAdd: skill.SkillCritAdd,
+		AntiCrit:     targetStats.CritDmgResistPct,
+		IsCrit:       true,
+	})
+}
+
+// damageAgainst 结算一次攻击的伤害与暴击结果。
+// 暴击判定前置：先按「攻击者暴击率 - 目标抗致命」掷骰，再把结果传入公式层决定爆伤倍率。
+// 纯固定伤害按规则默认不暴击；必中技能仅跳过命中判定，仍然正常参与暴击判定。
+func (a *actorRuntime) damageAgainst(target *actorRuntime, skill skillDef, battleID uint64, round uint32) (int32, bool) {
+	attackerStats := a.effectiveStats()
+	targetStats := target.effectiveStats()
+	crit := false
+	if skill.AllowCrit && !skill.isPureFixedDamage() {
+		crit = rollCrit(battleID, round, a.actorID, target.actorID, critChancePct(attackerStats, targetStats))
+	}
 	if skill.usesCompositePanelDamage() {
 		isAOE := skill.TargetRule == targetEnemyAll || skill.TargetRule == targetEnemyMulti
-		damage := calculateCompositeSkillDamage(a.effectiveStats(), target.effectiveStats(), skill, isAOE)
-		return damage, false
+		damage := calculateCompositeSkillDamage(attackerStats, targetStats, skill, isAOE)
+		if crit {
+			critMultiplier := critDamageMultiplierPct(attackerStats, targetStats, skill)
+			damage = int32(int64(damage) * critMultiplier / 100)
+			if damage < 1 {
+				damage = 1
+			}
+		}
+		return damage, crit
 	}
-	if !skill.usesPocketPanelScaling() && skill.FixedDamage > 0 {
+	if skill.isPureFixedDamage() {
 		damage := skill.FixedDamage
 		if damage < 1 {
 			damage = 1
@@ -2724,7 +2808,8 @@ func (a *actorRuntime) damageAgainst(target *actorRuntime, skill skillDef, _ uin
 		return damage, false
 	}
 	input := buildPocketDamageInput(a, target, skill)
-	return calculatePocketDamage(input), false
+	input.IsCrit = crit
+	return calculatePocketDamage(input), crit
 }
 
 func (a *actorRuntime) applyDamage(amount int32) int32 {
@@ -2873,6 +2958,19 @@ func (a *actorRuntime) statusIDs() []uint32 {
 	sort.Slice(result, func(left, right int) bool {
 		return result[left] < result[right]
 	})
+	return result
+}
+
+// statusSnapshots 返回生效中状态及剩余回合，顺序与 statusIDs 一致（StatusID 升序）。
+func (a *actorRuntime) statusSnapshots() []StatusSnapshot {
+	ids := a.statusIDs()
+	result := make([]StatusSnapshot, 0, len(ids))
+	for _, statusID := range ids {
+		result = append(result, StatusSnapshot{
+			StatusID:        statusID,
+			RemainingRounds: a.statuses[statusID].remainingRound,
+		})
+	}
 	return result
 }
 
