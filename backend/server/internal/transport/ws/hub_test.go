@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pocket-pet-remake/server/internal/module/session"
+	"pocket-pet-remake/server/internal/protocol"
 )
 
 // hubConnectionStub 模拟一个会在关闭后结束读取循环的 WebSocket 连接。
@@ -66,5 +67,43 @@ func TestHubShutdownClosesAndWaitsForActiveConnections(t *testing.T) {
 	}
 	if hub.registerConnection(&hubConnectionStub{id: "late-conn", closed: make(chan struct{})}) {
 		t.Fatal("registerConnection() = true after shutdown, want false")
+	}
+}
+
+// 复现学校门口积压的移动上报，验证传送、停步、切换地图和倒序包不会被后续移动覆盖。
+func TestWalkingBacklogPreservesPortalAndBarriers(t *testing.T) {
+	walking, stopped := true, false
+	encode := func(req protocol.MoveIntentReq) inboundMessage {
+		t.Helper()
+		packet, err := protocol.NewJSONPacket(protocol.CmdMoveIntentReq, req.MoveSeq, 0, req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := protocol.EncodePacket(packet)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return decodeInbound(raw)
+	}
+	report := func(seq uint32) protocol.MoveIntentReq {
+		return protocol.MoveIntentReq{SceneID: 5, MoveSeq: seq, Moving: &walking, TargetPos: &protocol.Vec2i{X: 6, Y: 12}}
+	}
+	stop := report(71)
+	stop.Moving = &stopped
+	other := report(71)
+	other.SceneID = 6
+	for _, barrier := range []protocol.MoveIntentReq{
+		{SceneID: 5, MoveSeq: 71, PortalID: 5002, TargetSceneID: 6}, stop, other, report(69),
+	} {
+		pending := make(chan inboundMessage, 22)
+		for seq := uint32(52); seq <= 70; seq++ {
+			pending <- encode(report(seq))
+		}
+		pending <- encode(barrier)
+		pending <- encode(report(72))
+		latest, saved := latestWalkingReport(encode(report(51)), pending)
+		if latest.packet.Seq != 70 || saved == nil || saved.packet.Seq != barrier.MoveSeq || len(pending) != 1 {
+			t.Fatal("合并移动时改变了传送或停步的顺序")
+		}
 	}
 }

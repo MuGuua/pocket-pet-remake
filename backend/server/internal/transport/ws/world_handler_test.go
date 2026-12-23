@@ -479,6 +479,12 @@ func TestRouterHandleMapTeleportToAnotherScene(t *testing.T) {
 		t.Fatalf("map teleport response = %+v, want accepted scene 6 center (5,5)", response)
 	}
 
+	// 无剧情跨图的两个包必须共用版本和移动序号，避免迟到的补充包覆盖新场景。
+	var snapshot protocol.WorldResyncPush
+	if conn.packets[1].Cmd != protocol.CmdWorldResyncPush || protocol.UnmarshalBody(conn.packets[1].Body, &snapshot) != nil ||
+		response.SceneVersion == 0 || response.SceneVersion != snapshot.SceneVersion || snapshot.TransferMoveSeq != 321 || snapshot.SelfPos != response.CorrectedPos {
+		t.Fatalf("切图确认与快照不匹配: %+v / %+v", response, snapshot)
+	}
 	profile, err := playerService.GetProfile(context.Background(), demoPlayerID)
 	if err != nil {
 		t.Fatalf("GetProfile() error = %v", err)
@@ -577,6 +583,11 @@ func TestRouterHandleMapTeleportWithinCurrentScene(t *testing.T) {
 		t.Fatalf("same-scene map teleport response = %+v, want accepted scene 1 center (5,7)", response)
 	}
 
+	// 同图回中心必须使用完整快照，避免被客户端当成只补数据的跨图推送。
+	var snapshot protocol.WorldResyncPush
+	if err := protocol.UnmarshalBody(conn.packets[1].Body, &snapshot); err != nil || response.SceneVersion != 0 || snapshot.TransferMoveSeq != 0 {
+		t.Fatalf("同图传送错误启用了提前亮屏: %+v / %+v, err=%v", response, snapshot, err)
+	}
 	profile, err := playerService.GetProfile(context.Background(), demoPlayerID)
 	if err != nil {
 		t.Fatalf("GetProfile() error = %v", err)
@@ -3154,5 +3165,73 @@ func TestHandleWildEncounterBlocksBattleWhenFinalPersistenceFails(t *testing.T) 
 	}
 	if payload.Msg != "persist battle return position failed" {
 		t.Fatalf("error message = %q, want persist battle return position failed", payload.Msg)
+	}
+}
+
+// 验证进图展示缓存隔离调用者的修改，后台删除配置后立即读到最新数据。
+func TestSceneWildConfigInvalidation(t *testing.T) {
+	ctx := context.Background()
+	service := monster.NewService(teststub.NewMonsterRepository(), nil, nil)
+	first, err := service.BuildWildEncounterConfig(ctx, 4)
+	if err != nil || len(first.Targets) != 1 || len(first.SpawnMonsterIDs) != 1 {
+		t.Fatalf("读取暗雷配置失败: %+v %v", first, err)
+	}
+	first.Targets[0].MonsterID = 0
+	first.SpawnMonsterIDs[0] = 0
+	second, err := service.BuildWildEncounterConfig(ctx, 4)
+	if err != nil || second.Targets[0].MonsterID != 9001 || second.SpawnMonsterIDs[0] != 9001 {
+		t.Fatalf("缓存受调用者污染: %+v %v", second, err)
+	}
+	if err := service.DeleteAdminSceneWildEncounter(ctx, 4); err != nil {
+		t.Fatal(err)
+	}
+	after, err := service.BuildWildEncounterConfig(ctx, 4)
+	if err != nil || after.Enabled || len(after.Targets) != 0 {
+		t.Fatalf("后台变更后仍返回旧数据: %+v %v", after, err)
+	}
+}
+
+// 两个读取入口必须同时到达，避免用毫秒阈值判断并发导致慢机器上误报。
+type transferReadProbe struct {
+	player.Repository
+	movementStateRepoForHandlerTest
+	ready      chan struct{}
+	overlapped bool
+}
+
+// 档案读取等待在线查询开始，模拟玩家不存在，验证失败时不会预留序号。
+func (p *transferReadProbe) FindWorldTransferProfile(context.Context, uint64) (*player.WorldTransferProfile, error) {
+	select {
+	case <-p.ready:
+		p.overlapped = true
+	case <-time.After(time.Second):
+		return nil, errors.New("在线读取未与档案查询并行")
+	}
+	return nil, player.ErrPlayerNotFound
+}
+
+// 在线查询和档案查询通过无缓冲通道会合，超时后退出以便串行回归时明确报错。
+func (p *transferReadProbe) Load(context.Context, uint64) (*world.MovementState, error) {
+	select {
+	case p.ready <- struct{}{}:
+		return nil, world.ErrMovementStateNotFound
+	case <-time.After(time.Second):
+		return nil, errors.New("档案读取未与在线查询并行")
+	}
+}
+
+// 两端均失败时沿用档案错误优先的响应，且不执行任何移动写入。
+func TestTransferReadsOverlapBeforeMutation(t *testing.T) {
+	probe := &transferReadProbe{ready: make(chan struct{})}
+	_, router, _, conn := buildWorldRouterWithPlayerServiceForTest(t, player.NewService(probe, nil, nil, nil))
+	router.worldHandler.worldService.SetMovementStateRepository(probe)
+	mustHandleJSONPacket(t, router, conn, protocol.CmdMoveIntentReq, 1, protocol.MoveIntentReq{
+		SceneID: 1, TargetSceneID: 2, PortalID: 1001, MoveSeq: 1,
+	})
+	if !probe.overlapped {
+		t.Fatal("两次读取没有并行执行")
+	}
+	if probe.compareCount != 0 || len(conn.packets) != 1 || conn.packets[0].Code != errcode.WSCodePlayerNotFound {
+		t.Fatalf("切图失败时写入或响应异常，CAS 次数 %d，响应 %+v", probe.compareCount, conn.packets)
 	}
 }

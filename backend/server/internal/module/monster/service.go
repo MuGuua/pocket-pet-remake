@@ -3,7 +3,10 @@ package monster
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
+	"sync"
+	"time"
 
 	"pocket-pet-remake/server/internal/module/skill"
 )
@@ -19,6 +22,10 @@ type Service struct {
 	skillService        *skill.Service
 	capturePetValidator CapturePetValidator
 	battleRewardCache   *battleRewardCache
+	// 缓存仅用于世界快照展示，实际遇怪仍实时查库。代次阻止后台编辑前启动的查询写回旧值。
+	wildMu         sync.RWMutex
+	wildGeneration uint64
+	wildConfigs    map[uint32]wildConfigEntry
 }
 
 func NewService(repo Repository, skillService *skill.Service, capturePetValidator CapturePetValidator) *Service {
@@ -66,37 +73,54 @@ func (s *Service) BuildWildEncounterConfig(ctx context.Context, sceneID uint32) 
 	if s.repo == nil || sceneID == 0 {
 		return &RuntimeWildEncounterConfig{SceneID: sceneID}, nil
 	}
+	s.wildMu.RLock()
+	entry, found := s.wildConfigs[sceneID]
+	generation := s.wildGeneration
+	s.wildMu.RUnlock()
+	if found && time.Now().Before(entry.expires) {
+		return entry.clone(), nil
+	}
+
 	config, err := s.repo.FindRuntimeWildEncounterConfig(ctx, sceneID)
 	if err != nil {
 		return nil, err
 	}
 	if config == nil {
-		return &RuntimeWildEncounterConfig{SceneID: sceneID}, nil
+		config = &RuntimeWildEncounterConfig{SceneID: sceneID}
 	}
-	config.Targets = make([]RuntimeWildEncounterTarget, 0, len(config.SpawnMonsterIDs))
-	seenMonsterIDs := make(map[uint32]struct{}, len(config.SpawnMonsterIDs))
-	for _, monsterID := range config.SpawnMonsterIDs {
-		if monsterID == 0 {
-			continue
+	// 短时过期兼容外部 SQL 发布。慢查询不占用锁，也不会阻塞其他地图读取。
+	entry = wildConfigEntry{config: *config, expires: time.Now().Add(30 * time.Second)}
+	s.wildMu.Lock()
+	if generation == s.wildGeneration {
+		if s.wildConfigs == nil {
+			s.wildConfigs = make(map[uint32]wildConfigEntry)
 		}
-		if _, exists := seenMonsterIDs[monsterID]; exists {
-			continue
-		}
-		definition, findErr := s.repo.FindRuntimeDefinition(ctx, monsterID)
-		if findErr != nil {
-			return nil, findErr
-		}
-		if definition == nil {
-			continue
-		}
-		seenMonsterIDs[monsterID] = struct{}{}
-		config.Targets = append(config.Targets, RuntimeWildEncounterTarget{
-			MonsterID:   definition.MonsterID,
-			MonsterName: definition.MonsterName,
-			SkinID:      definition.SkinID,
-		})
+		s.wildConfigs[sceneID] = entry
 	}
-	return config, nil
+	s.wildMu.Unlock()
+	return entry.clone(), nil
+}
+
+// 单张地图的只读展示数据及失效时间。
+type wildConfigEntry struct {
+	config  RuntimeWildEncounterConfig
+	expires time.Time
+}
+
+// 返回独立切片，避免调用方修改其他玩家后续收到的配置。
+func (entry wildConfigEntry) clone() *RuntimeWildEncounterConfig {
+	result := entry.config
+	result.SpawnMonsterIDs = slices.Clone(result.SpawnMonsterIDs)
+	result.Targets = slices.Clone(result.Targets)
+	return &result
+}
+
+// 怪物模板可能被多张地图引用，后台写入结束后统一清除旧展示数据。
+func (s *Service) invalidateWildConfigs() {
+	s.wildMu.Lock()
+	defer s.wildMu.Unlock()
+	s.wildGeneration++
+	s.wildConfigs = nil
 }
 
 // ResolveWildEncounterForScene 解析地图暗雷遭遇，供客户端上报后服务端权威开战。
@@ -152,6 +176,7 @@ func (s *Service) CreateAdminMonsterDefinition(ctx context.Context, input AdminU
 	if err := s.ValidateEnabledSkillIDs(ctx, input.SkillIDs); err != nil {
 		return nil, err
 	}
+	defer s.invalidateWildConfigs()
 	return s.repo.CreateDefinitionForAdmin(ctx, input)
 }
 
@@ -169,6 +194,7 @@ func (s *Service) UpdateAdminMonsterDefinition(ctx context.Context, monsterID ui
 	if err := s.ValidateEnabledSkillIDs(ctx, input.SkillIDs); err != nil {
 		return nil, err
 	}
+	defer s.invalidateWildConfigs()
 	result, err := s.repo.UpdateDefinitionForAdmin(ctx, monsterID, input)
 	if err != nil {
 		return nil, err
@@ -180,6 +206,7 @@ func (s *Service) UpdateAdminMonsterDefinition(ctx context.Context, monsterID ui
 }
 
 func (s *Service) DeleteAdminMonsterDefinition(ctx context.Context, monsterID uint32) error {
+	defer s.invalidateWildConfigs()
 	return s.repo.DeleteDefinitionForAdmin(ctx, monsterID)
 }
 
@@ -270,6 +297,7 @@ func (s *Service) CreateAdminSceneWildEncounter(ctx context.Context, input Admin
 	if err := s.ValidateEnabledMonsterIDs(ctx, input.SpawnMonsterIDs); err != nil {
 		return nil, err
 	}
+	defer s.invalidateWildConfigs()
 	return s.repo.CreateWildEncounterForAdmin(ctx, input)
 }
 
@@ -285,6 +313,7 @@ func (s *Service) UpdateAdminSceneWildEncounter(ctx context.Context, sceneID uin
 	if err := s.ValidateEnabledMonsterIDs(ctx, input.SpawnMonsterIDs); err != nil {
 		return nil, err
 	}
+	defer s.invalidateWildConfigs()
 	result, err := s.repo.UpdateWildEncounterForAdmin(ctx, sceneID, input)
 	if err != nil {
 		return nil, err
@@ -296,6 +325,7 @@ func (s *Service) UpdateAdminSceneWildEncounter(ctx context.Context, sceneID uin
 }
 
 func (s *Service) DeleteAdminSceneWildEncounter(ctx context.Context, sceneID uint32) error {
+	defer s.invalidateWildConfigs()
 	return s.repo.DeleteWildEncounterForAdmin(ctx, sceneID)
 }
 

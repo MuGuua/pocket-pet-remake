@@ -471,7 +471,32 @@ func (r *MonsterRepository) FindRuntimeWildEncounterConfig(ctx context.Context, 
 	if len(spawnMonsterIDs) == 0 || len(formations) == 0 || encounterRate <= 0 {
 		return &monster.RuntimeWildEncounterConfig{SceneID: uint32(sceneIDValue)}, nil
 	}
+	// 一次读取地图展示所需的三个字段，按配置首次出现的次序组装，跳过停用或不存在的怪物。
+	rows, err := r.db.QueryContext(ctx, `SELECT monster_id, monster_name, skin_id
+        FROM monster_definition WHERE status = 1 AND monster_id = ANY($1::bigint[])`, spawnMonsterIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	byID := make(map[uint32]monster.RuntimeWildEncounterTarget, len(spawnMonsterIDs))
+	for rows.Next() {
+		var target monster.RuntimeWildEncounterTarget
+		if err := rows.Scan(&target.MonsterID, &target.MonsterName, &target.SkinID); err != nil {
+			return nil, err
+		}
+		byID[target.MonsterID] = target
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	targets := make([]monster.RuntimeWildEncounterTarget, 0, len(byID))
+	for _, id := range uniqueUint32(spawnMonsterIDs) {
+		if target, ok := byID[id]; ok {
+			targets = append(targets, target)
+		}
+	}
 	return &monster.RuntimeWildEncounterConfig{
+		Targets:         targets,
 		Enabled:         true,
 		SceneID:         uint32(sceneIDValue),
 		EncounterRate:   uint32(encounterRate),

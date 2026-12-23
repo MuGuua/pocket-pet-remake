@@ -72,6 +72,18 @@ var _pending_player_facing_requested: bool = false
 var _scene_visual_apply_locked: bool = false
 ## 视觉锁期间收到的 WORLD_RESYNC 是否待在中点应用。
 var _deferred_scene_apply_pending: bool = false
+## 尚未补齐实体的跨图确认，保留序号直到收到匹配的完整快照。
+var _transfer_core: Dictionary = {}
+## 当前转场期间只更新实体数据，渐亮结束后再分帧创建角色。
+var _remote_render_paused: bool = false
+## 下一帧是否还需要同步同屏角色。
+var _remote_sync_pending: bool = false
+## 当前地图的门和对应目标，挂载时收集一次。
+var _door_targets: Dictionary = {}
+## 上次检测传送门时的人物位置，站立时无需重复检测。
+var _last_door_check: Vector2 = Vector2.INF
+## 当前请求发送时间，单位为毫秒。
+var _transfer_start_ms: int = 0
 var _last_loaded_scene_id: int = 0
 var _loaded_scene_id: int = 0
 var _portal_cooldown_until_ms: int = 0
@@ -142,10 +154,18 @@ var _local_pre_battle_scene_id: int = 0
 var _has_local_pre_battle_scene_position: bool = false
 
 func _process(delta: float) -> void:
+    if _deferred_scene_apply_pending and not _scene_visual_apply_locked:
+        _flush_deferred_scene_apply()
+    if _remote_sync_pending and not _remote_render_paused and _pending_target_scene_id == 0:
+        _remote_sync_pending = false
+        _sync_remote_players()
+    _preload_approaching_door()
     _update_pet_follow(delta)
     _update_remote_pet_followers(delta)
     _sync_local_actor_y_sort()
-    _report_player_position_if_changed()
+    # 快照可能先于资源就绪，不能把旧地图人物位置写回新地图快照。
+    if _pending_target_scene_id == 0 and not _deferred_scene_apply_pending:
+        _report_player_position_if_changed()
     _process_npc_interaction_input()
     _check_wild_encounter_step()
 
@@ -176,6 +196,8 @@ func apply_prepared_world_entry() -> void:
     _emit_scene_loaded_if_changed(true)
 
 func handle_enter_world(payload: Dictionary) -> void:
+    # 重新进入世界会重建同屏状态，之前的补充包不再有效。
+    _transfer_core.clear()
     var already_in_world: bool = int(GameState.scene_snapshot.get("scene_id", 0)) > 0
     var preserved_scene_position: Vector2 = Vector2.INF
     if already_in_world:
@@ -199,24 +221,18 @@ func handle_entity_enter(payload: Dictionary) -> void:
     var entity_variant: Variant = payload.get("entity", payload)
     var entity: Dictionary = entity_variant if entity_variant is Dictionary else {}
     GameState.add_entity(entity)
-    if _scene_visual_apply_locked or _pending_target_scene_id != 0:
-        return
-    _sync_remote_players()
+    _remote_sync_pending = true
 
 func handle_entity_leave(payload: Dictionary) -> void:
     if payload.has("scene_id") and int(payload.get("scene_id", 0)) != _current_scene_id():
         return
     GameState.remove_entity(int(payload.get("entity_id", 0)))
-    if _scene_visual_apply_locked or _pending_target_scene_id != 0:
-        return
-    _sync_remote_players()
+    _remote_sync_pending = true
 
 func handle_entity_move(payload: Dictionary) -> void:
     if not GameState.apply_entity_move(payload):
         return
-    if _scene_visual_apply_locked or _pending_target_scene_id != 0:
-        return
-    _sync_remote_players()
+    _remote_sync_pending = true
 
 func handle_move_intent_response(payload: Dictionary) -> void:
     var accepted: bool = bool(payload.get("accepted", false))
@@ -248,7 +264,23 @@ func handle_move_intent_response(payload: Dictionary) -> void:
         ]
     )
     if accepted:
-        # 服务端接受后继续等待 WORLD_RESYNC_PUSH；地图加载成功后再应用服务端传送落点。
+        ## 旧服、同图或待播剧情不携带版本，继续走完整快照。
+        var version: int = int(payload.get("scene_version", 0))
+        if version > 0 and scene_id == _pending_target_scene_id and scene_id != _loaded_scene_id and payload.get("corrected_pos") is Dictionary:
+            _transfer_core = {
+                "scene_id": scene_id, "scene_version": version,
+                "self_pos": payload["corrected_pos"], "move_seq": response_move_seq,
+            }
+            _deferred_scene_apply_pending = true
+            _debug_scene_transition("core ready elapsed_ms=%d" % (Time.get_ticks_msec() - _transfer_start_ms))
+            if not _scene_visual_apply_locked:
+                _flush_deferred_scene_apply()
+        return
+
+    # 上一次传送已提交而客户端尚未切图时，当前权威场景已经是目标。
+    # 保留输入锁并等紧随其后的完整同步包，不能用拒绝响应猜测落点。
+    if str(payload.get("reason", "")) == "scene mismatch" and scene_id == _pending_target_scene_id and scene_id != _loaded_scene_id:
+        _debug_scene_transition("target already reached, waiting for authoritative snapshot")
         return
 
     _pending_target_scene_id = 0
@@ -265,7 +297,6 @@ func handle_move_intent_response(payload: Dictionary) -> void:
 
 
 func handle_world_resync(payload: Dictionary) -> void:
-    var force_scene_loaded: bool = _pending_map_teleport
     _debug_scene_transition(
         "WORLD_RESYNC_PUSH scene=%d current_scene=%d pending_target=%d visual_locked=%s" % [
             int(payload.get("scene_id", 0)),
@@ -274,6 +305,24 @@ func handle_world_resync(payload: Dictionary) -> void:
             str(_scene_visual_apply_locked),
         ]
     )
+    ## 带传送序号的补充快照只能命中一次。跨图后即使返回同一地图，也不能复用旧包。
+    var transfer_seq: int = int(payload.get("transfer_move_seq", 0))
+    if transfer_seq > 0:
+        if (
+            transfer_seq != int(_transfer_core.get("move_seq", 0))
+            or int(payload.get("scene_id", 0)) != int(_transfer_core.get("scene_id", 0))
+            or int(payload.get("scene_version", 0)) != int(_transfer_core.get("scene_version", 0))
+        ):
+            return
+        _transfer_core.clear()
+        if _pending_target_scene_id == 0:
+            # 地图已经显示，只补实体和暗雷。保留玩家坐标，不再触发传送或重置相机。
+            GameState.apply_scene_details(payload)
+            _reset_wild_encounter_step_tracking()
+            _remote_sync_pending = true
+            return
+    else:
+        _transfer_core.clear()
     var normalized_payload: Dictionary = payload.duplicate(true)
     var self_precise_position_variant: Variant = payload.get("self_precise_pos", null)
     if self_precise_position_variant is Dictionary and not (self_precise_position_variant as Dictionary).is_empty():
@@ -284,12 +333,9 @@ func handle_world_resync(payload: Dictionary) -> void:
             "y": float(self_precise_position.get("y", 0)) / float(NETWORK_POSITION_FIXED_SCALE),
         }
     GameState.set_world_snapshot(normalized_payload)
-    if _scene_visual_apply_locked:
-        _deferred_scene_apply_pending = true
-        _debug_scene_transition("WORLD_RESYNC_PUSH deferred until transition midpoint")
-        return
-    _apply_authoritative_snapshot()
-    _emit_scene_loaded_if_changed(force_scene_loaded)
+    _deferred_scene_apply_pending = true
+    if not _scene_visual_apply_locked:
+        _flush_deferred_scene_apply()
 
 func handle_wild_encounter_response(payload: Dictionary) -> void:
     var accepted: bool = bool(payload.get("accepted", false))
@@ -318,9 +364,11 @@ func request_scene_transition(target_scene_id: int, portal_id: int = 0, facing_d
     if target_scene_id <= 0 or (target_scene_id == current_scene_id and not map_teleport):
         _unlock_local_player()
         return
-    if _pending_target_scene_id != 0:
+    if _pending_target_scene_id != 0 or _remote_render_paused:
         return
 
+    _transfer_start_ms = Time.get_ticks_msec()
+    _transfer_core.clear()
     _pending_target_scene_id = target_scene_id
     _pending_portal_id = portal_id
     var transition_move_seq: int = _take_next_move_seq()
@@ -357,6 +405,10 @@ func request_scene_transition(target_scene_id: int, portal_id: int = 0, facing_d
         "map_teleport": map_teleport,
     }
     var request_seq: int = NetClient.send_command(CommandIds.MOVE_INTENT_REQ, request_payload)
+    if request_seq <= 0:
+        abort_scene_transition("send failed")
+        scene_transition_failed.emit("传送请求发送失败，请检查网络连接。")
+        return
     _debug_scene_transition("MOVE_INTENT_REQ sent seq=%d move_seq=%d" % [request_seq, transition_move_seq])
 
 
@@ -399,6 +451,7 @@ func _finish_map_teleport_visual() -> void:
 
 ## 主场景在地图过渡开始时加锁，避免新地图在渐入前半段就渲染到视口。
 func set_scene_visual_apply_locked(locked: bool) -> void:
+    _remote_render_paused = locked
     _scene_visual_apply_locked = locked
     if not locked:
         _flush_deferred_scene_apply()
@@ -412,6 +465,7 @@ func flush_deferred_scene_apply_at_midpoint() -> void:
 
 ## 切图失败或过渡中断时清理视觉锁，丢弃尚未应用的延迟快照。
 func cancel_scene_visual_apply_lock() -> void:
+    _remote_render_paused = false
     _scene_visual_apply_locked = false
     _deferred_scene_apply_pending = false
 
@@ -419,6 +473,7 @@ func cancel_scene_visual_apply_lock() -> void:
 ## 主动中止尚未完成的地图切换，并恢复玩家输入。
 ## reason 是用于定向日志定位超时或上层取消原因的简短说明。
 func abort_scene_transition(reason: String) -> void:
+    _transfer_core.clear()
     _debug_scene_transition(
         "transition aborted pending_target=%d portal=%d reason=%s" % [
             _pending_target_scene_id,
@@ -439,15 +494,29 @@ func abort_scene_transition(reason: String) -> void:
     _unlock_local_player()
 
 
-func _flush_deferred_scene_apply() -> void:
+## 仅在服务端已确认且地图不再后台加载时允许渐黑。等待期间继续显示旧地图。
+func is_scene_switch_ready() -> bool:
     if not _deferred_scene_apply_pending:
-        _debug_scene_transition("transition midpoint has no deferred world snapshot yet")
+        return false
+    ## 提前确认时当前地图仍是来源地图，使用确认包的目标检查预加载。
+    var target: int = int(_transfer_core.get("scene_id", _current_scene_id()))
+    if _preloaded_level_scene_id != target or target <= 0:
+        return true
+    return ResourceLoader.load_threaded_get_status(_preloaded_level_scene_path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+
+## 视觉锁解除后仅应用一次权威坐标。完整同步回到来源地图时也要通知遮罩结束。
+func _flush_deferred_scene_apply() -> void:
+    if not is_scene_switch_ready():
         return
     _deferred_scene_apply_pending = false
+    if not _transfer_core.is_empty():
+        GameState.set_world_snapshot(_transfer_core)
     _debug_scene_transition("applying deferred world snapshot at transition midpoint")
-    var force_scene_loaded: bool = _pending_map_teleport
+    var force_scene_loaded: bool = _pending_map_teleport or _pending_target_scene_id != 0
     _apply_authoritative_snapshot()
-    _emit_scene_loaded_if_changed(force_scene_loaded)
+    if _loaded_scene_id == _current_scene_id() and is_instance_valid(_current_level):
+        _emit_scene_loaded_if_changed(force_scene_loaded)
 
 func set_render_frame_size(frame_size: Vector2) -> void:
     if frame_size.x <= 0.0 or frame_size.y <= 0.0:
@@ -487,9 +556,33 @@ func capture_current_map_snapshot_async() -> Texture2D:
         node.visible = true
     return snapshot
 
-## 在服务端校验和渐黑期间后台预加载目标地图资源。
-## target_scene_id 是本次切图请求的目标场景 ID。
+## 只在移动接近门时预热最近目标。离开附近区域后清理，不发送请求、不触发传送。
+func _preload_approaching_door() -> void:
+    if _deferred_scene_apply_pending or _pending_target_scene_id != 0 or _remote_render_paused or _door_targets.is_empty() or player_node == null or GameState.is_in_battle:
+        return
+    ## 使用视口短边的四分之一作为预热距离，减少不同分辨率设备的差异。
+    var position_now: Vector2 = player_node.global_position
+    if _last_door_check.distance_squared_to(position_now) < DEFAULT_GRID_TO_PIXELS * DEFAULT_GRID_TO_PIXELS:
+        return
+    ## 仅选取距离正在缩短的门，避免出生在门口时立刻加载上一张地图。
+    var nearest: float = minf(game_viewport.size.x, game_viewport.size.y) * 0.25
+    var target: int = 0
+    for door: Area2D in _door_targets:
+        if not is_instance_valid(door):
+            continue
+        var distance: float = position_now.distance_to(door.global_position)
+        if distance < nearest and _last_door_check.is_finite() and (distance < _last_door_check.distance_to(door.global_position) or _door_targets[door] == _preloaded_level_scene_id):
+            nearest = distance
+            target = int(_door_targets[door])
+    _last_door_check = position_now
+    if target != _preloaded_level_scene_id:
+        _begin_level_preload(target)
+
+
+## target_scene_id 是预热或实际传送的目标，复用已经发起的加载。
 func _begin_level_preload(target_scene_id: int) -> void:
+    if target_scene_id == _preloaded_level_scene_id:
+        return
     _clear_level_preload()
     if target_scene_id <= 0 or target_scene_id == _loaded_scene_id and is_instance_valid(_current_level):
         return
@@ -513,10 +606,11 @@ func _take_preloaded_level_scene(scene_path: String) -> PackedScene:
     if scene_path.is_empty() or scene_path != _preloaded_level_scene_path:
         return null
     var load_status: int = ResourceLoader.load_threaded_get_status(scene_path)
-    if load_status == ResourceLoader.THREAD_LOAD_FAILED or load_status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+    if load_status != ResourceLoader.THREAD_LOAD_LOADED:
         _debug_scene_transition("preload unavailable scene=%d path=%s status=%d" % [_preloaded_level_scene_id, scene_path, int(load_status)])
         _clear_level_preload()
         return null
+    _preloaded_level_scene_path = ""
     var resource: Resource = ResourceLoader.load_threaded_get(scene_path)
     var elapsed_msec: int = Time.get_ticks_msec() - _preloaded_level_started_msec
     _debug_scene_transition("preload consumed scene=%d path=%s elapsed_ms=%d" % [_preloaded_level_scene_id, scene_path, elapsed_msec])
@@ -526,24 +620,29 @@ func _take_preloaded_level_scene(scene_path: String) -> PackedScene:
 
 ## 清理当前预加载记录；ResourceLoader 自身缓存仍可复用已完成资源。
 func _clear_level_preload() -> void:
+    if not _preloaded_level_scene_path.is_empty():
+        _discard_preload(_preloaded_level_scene_path)
     _preloaded_level_scene_id = 0
     _preloaded_level_scene_path = ""
     _preloaded_level_started_msec = 0
 
 
-## scene_loaded 发出后再补齐远端人物与宠物，避免它们阻塞黑屏结束条件。
-## scene_id 是发出 scene_loaded 时的场景 ID，用于忽略切图后的旧延迟任务。
-func _sync_remote_players_after_scene_visible(scene_id: int) -> void:
-    if scene_id <= 0 or scene_id != _current_scene_id() or not is_instance_valid(_current_level):
-        return
-    _sync_remote_players()
+## path 是已放弃的加载请求。每次请求对应一次取回，释放线程加载器持有的资源。
+func _discard_preload(path: String) -> void:
+    while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+        if not is_inside_tree():
+            return
+        await get_tree().process_frame
+    if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_LOADED:
+        ResourceLoader.load_threaded_get(path)
 
 
-func load_level(scene_path: String) -> void:
+## scene_path 是场景注册表中的地图路径。只有成功替换当前地图才返回真。
+func load_level(scene_path: String) -> bool:
     if scene_path.is_empty():
         _debug_scene_transition("load_level rejected: empty scene path")
         push_warning("Level scene path is empty.")
-        return
+        return false
 
     var load_started_msec: int = Time.get_ticks_msec()
     _debug_scene_transition("load_level begin path=%s" % scene_path)
@@ -553,9 +652,10 @@ func load_level(scene_path: String) -> void:
     if level_scene == null:
         _debug_scene_transition("load_level failed path=%s" % scene_path)
         push_warning("Failed to load level scene: %s" % scene_path)
-        return
+        return false
 
-    mount_level(level_scene)
+    if not mount_level(level_scene):
+        return false
     _debug_scene_transition(
         "load_level end path=%s elapsed_ms=%d mounted=%s" % [
             scene_path,
@@ -564,34 +664,39 @@ func load_level(scene_path: String) -> void:
         ]
     )
 
-func mount_level(level_scene: PackedScene) -> void:
-    unmount_current_level()
+    return true
 
-    var level_instance := level_scene.instantiate()
+## 先确认新资源可实例化再卸载旧地图。返回是否成功挂载，落点相关初始化统一在快照阶段执行。
+func mount_level(level_scene: PackedScene) -> bool:
+    ## 分开统计实例化和加入场景树的开销。
+    var started: int = Time.get_ticks_msec()
+
+    var level_instance: Node = level_scene.instantiate()
     if level_instance is not Node2D:
         push_warning("Mounted level must inherit Node2D.")
-        level_instance.queue_free()
-        return
+        if level_instance != null:
+            level_instance.queue_free()
+        return false
 
+    var instantiated: int = Time.get_ticks_msec()
+    unmount_current_level()
+    var unloaded: int = Time.get_ticks_msec()
     _current_level = level_instance as Node2D
     game_root.add_child(_current_level)
     _normalize_current_level_origin()
     _bind_level_signals(_current_level)
     _bind_interactive_npcs(_current_level)
-    _refresh_background_fill()
     _attach_player_to_current_level()
-    _attach_pet_follower_to_current_level()
-    _apply_pending_player_transition()
-    _reset_pet_follow_near_player()
-    _apply_level_camera_limits()
     _schedule_navigation_grid_rebuild()
-    _sync_local_actor_y_sort()
-    _sync_pet_follower_lineup()
+    _debug_scene_transition("instantiate_ms=%d unload_ms=%d mount_ms=%d" % [instantiated - started, unloaded - instantiated, Time.get_ticks_msec() - unloaded])
+    return true
 
 func unmount_current_level() -> void:
     if _current_level == null:
         return
 
+    _door_targets.clear()
+    _last_door_check = Vector2.INF
     _clear_current_interactable_npc()
     _clear_remote_players()
     _clear_navigation_grid()
@@ -771,6 +876,8 @@ func _refresh_background_fill() -> void:
     )
 
 func _bind_level_signals(level: Node2D) -> void:
+    if level is NetworkDoorLevelBase:
+        _door_targets = (level as NetworkDoorLevelBase).get_preload_doors()
     _connect_level_signal(level, "scene_change_requested", Callable(self, "_on_level_scene_change_requested"))
 
 func _connect_level_signal(level: Node2D, signal_name: StringName, callable: Callable) -> void:
@@ -797,6 +904,7 @@ func _on_level_scene_change_requested(change_request: Variant) -> void:
 func _apply_authoritative_snapshot() -> void:
     var scene_id := _current_scene_id()
     if not _ensure_scene_loaded(scene_id):
+        _transfer_core.clear()
         _clear_level_preload()
         _pending_target_scene_id = 0
         _pending_portal_id = 0
@@ -818,7 +926,6 @@ func _apply_authoritative_snapshot() -> void:
     var self_pos: Vector2 = _extract_self_position(GameState.player_snapshot)
     _stage_pending_player_transition({"spawn_position": _server_to_local_position(scene_id, self_pos)})
     _apply_pending_player_transition()
-    _attach_pet_follower_to_current_level()
     _reset_pet_follow_near_player()
     _sync_pet_follower_lineup()
     _apply_level_camera_limits()
@@ -945,12 +1052,10 @@ func _ensure_scene_loaded(scene_id: int) -> bool:
         _debug_scene_transition("ensure_scene_loaded missing registry path scene=%d" % scene_id)
         return false
 
-    load_level(scene_path)
-    if not is_instance_valid(_current_level):
+    if not load_level(scene_path):
         _debug_scene_transition("ensure_scene_loaded mount failed scene=%d path=%s" % [scene_id, scene_path])
         return false
     _loaded_scene_id = scene_id
-    _refresh_game_layout()
     return true
 
 func _emit_scene_loaded_if_changed(force_emit: bool) -> void:
@@ -959,7 +1064,7 @@ func _emit_scene_loaded_if_changed(force_emit: bool) -> void:
         _last_loaded_scene_id = scene_id
         _debug_scene_transition("scene_loaded emitted scene=%d force=%s" % [scene_id, str(force_emit)])
         scene_loaded.emit(str(scene_id))
-        call_deferred("_sync_remote_players_after_scene_visible", scene_id)
+        _remote_sync_pending = true
 
 
 ## 输出地图切换专用调试日志；其他客户端业务日志继续保持关闭。
@@ -1984,6 +2089,8 @@ func _report_player_position_to_server(scene_position: Vector2) -> void:
 func _sync_remote_players() -> void:
     if _current_level == null or not is_instance_valid(_current_level):
         return
+    ## 同帧只创建少量远端角色，下一帧重新读取最新状态，跳过已经离开的玩家。
+    var created: int = 0
     var expected_entity_ids: Dictionary = {}
     for entity_id_variant: Variant in GameState.nearby_entities.keys():
         var entity_variant: Variant = GameState.nearby_entities.get(entity_id_variant, {})
@@ -2018,6 +2125,10 @@ func _sync_remote_players() -> void:
         var has_motion_state: bool = entity.has("moving") and entity.has("facing")
         var remote_moving: bool = bool(entity.get("moving", false))
         if remote_node == null or not is_instance_valid(remote_node):
+            if created >= 3:
+                _remote_sync_pending = true
+                continue
+            created += 1
             remote_node = REMOTE_PLAYER_SCENE.instantiate() as player
             if remote_node == null:
                 continue

@@ -259,7 +259,17 @@ func (r *MonsterRepository) FindRuntimeWildEncounterConfig(_ context.Context, sc
 	if !ok || !current.IsEnabled || len(current.SpawnMonsterIDs) == 0 || current.EncounterRate == 0 {
 		return nil, nil
 	}
+	// 与正式仓储一致，在同一次读取中按配置顺序返回启用的怪物。
+	targets := make([]monster.RuntimeWildEncounterTarget, 0, len(current.SpawnMonsterIDs))
+	seen := make(map[uint32]bool)
+	for _, id := range current.SpawnMonsterIDs {
+		if d, ok := r.definitions[id]; id != 0 && ok && d.IsEnabled && !seen[id] {
+			targets = append(targets, monster.RuntimeWildEncounterTarget{MonsterID: id, MonsterName: d.MonsterName, SkinID: d.SkinID})
+			seen[id] = true
+		}
+	}
 	return &monster.RuntimeWildEncounterConfig{
+		Targets:         targets,
 		Enabled:         true,
 		SceneID:         current.SceneID,
 		EncounterRate:   current.EncounterRate,

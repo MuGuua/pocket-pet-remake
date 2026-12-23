@@ -273,9 +273,27 @@ func (h *WorldHandler) HandleMoveIntent(conn packetSender, packet *protocol.Pack
 		return h.handleSameSceneMovement(ctx, conn, packet, sess, request, 0, world.Vec2i{})
 	}
 
+	// 切图时并行读取永久档案和在线坐标。两者都成功后才校验会话及预留移动序号。
+	// 仅在启用在线位置存储的切图请求中启动协程，普通移动仍沿用上面的单次读取。
+	loadOnline := isSceneTransfer && h.worldService.MovementStateEnabled()
+	var currentMovementState *world.MovementState
+	var redisLoadElapsed time.Duration
+	var redisErr error
+	var reads sync.WaitGroup
+	if loadOnline {
+		reads.Add(1)
+		go func() {
+			defer reads.Done()
+			started := time.Now()
+			currentMovementState, redisErr = h.worldService.LoadMovementState(ctx, sess.PlayerID)
+			redisLoadElapsed = time.Since(started)
+		}()
+	}
+
 	profileStartedAt := time.Now()
 	profile, err := h.playerService.GetWorldTransferProfile(ctx, sess.PlayerID)
 	profileElapsed := time.Since(profileStartedAt)
+	reads.Wait()
 	if err != nil {
 		return sendError(conn, packet.Seq, errcode.WSCodePlayerNotFound, "player not found")
 	}
@@ -285,14 +303,9 @@ func (h *WorldHandler) HandleMoveIntent(conn packetSender, packet *protocol.Pack
 
 	currentPos := world.Vec2i{X: profile.PosX, Y: profile.PosY}
 	authoritativeSceneID := profile.SceneID
-	var currentMovementState *world.MovementState
-	var redisLoadElapsed time.Duration
-	if h.worldService != nil && h.worldService.MovementStateEnabled() {
-		redisLoadStartedAt := time.Now()
-		currentMovementState, err = h.worldService.LoadMovementState(ctx, sess.PlayerID)
-		redisLoadElapsed = time.Since(redisLoadStartedAt)
-		if err != nil {
-			return sendError(conn, packet.Seq, errcode.WSCodeWorldMoveFailed, "load movement state failed", err)
+	if loadOnline {
+		if redisErr != nil {
+			return sendError(conn, packet.Seq, errcode.WSCodeWorldMoveFailed, "load movement state failed", redisErr)
 		}
 		if currentMovementState.SessionID != sess.ID {
 			return h.sendMovementStateRejected(conn, packet.Seq, request.MoveSeq, currentMovementState, world.ErrMovementSessionMismatch)
@@ -341,7 +354,13 @@ func (h *WorldHandler) HandleMoveIntent(conn packetSender, packet *protocol.Pack
 		sess.PlayerID, decision.Accepted, authoritativeSceneID, decision.ToSceneID, decision.SpawnPos.X, decision.SpawnPos.Y, decision.Reason,
 	)
 
+	// 无待播剧情时用版本和序号关联两阶段推送，同图传送仍走完整快照。
+	var fastVersion, transferSeq uint32
+	if decision.Accepted && !decision.HasPendingStory && decision.ToSceneID != authoritativeSceneID && request.MoveSeq != 0 && decision.SceneVersion != 0 {
+		fastVersion, transferSeq = decision.SceneVersion, request.MoveSeq
+	}
 	responsePacket, err := protocol.NewJSONPacket(protocol.CmdMoveIntentResp, packet.Seq, errcode.WSCodeSuccess, protocol.MoveIntentResp{
+		SceneVersion: fastVersion,
 		Accepted:     decision.Accepted,
 		MoveSeq:      request.MoveSeq,
 		SceneID:      decision.ToSceneID,
@@ -387,7 +406,7 @@ func (h *WorldHandler) HandleMoveIntent(conn packetSender, packet *protocol.Pack
 		log.Printf("[SceneTransition][Server] response send failed player_id=%d err=%v", sess.PlayerID, err)
 		return err
 	}
-	log.Printf("[SceneTransition][Server] MOVE_INTENT_RESP sent player_id=%d accepted=true scene=%d", sess.PlayerID, decision.ToSceneID)
+	log.Printf("[SceneTransition][Server] MOVE_INTENT_RESP sent player_id=%d accepted=true scene=%d core_ms=%d", sess.PlayerID, decision.ToSceneID, time.Since(transitionStartedAt).Milliseconds())
 	log.Printf("[SceneTransition][Server] position persisted player_id=%d scene=%d pos=(%d,%d)", sess.PlayerID, decision.ToSceneID, decision.SpawnPos.X, decision.SpawnPos.Y)
 	// 同地图快速传送只更新权威坐标并同步 AOI，不重复触发离开/进入场景和 ENTER_SCENE 任务事件。
 	if request.MapTeleport && decision.ToSceneID == authoritativeSceneID {
@@ -415,7 +434,7 @@ func (h *WorldHandler) HandleMoveIntent(conn packetSender, packet *protocol.Pack
 	// 先更新进程内场景索引并推送基础权威快照，客户端无需等待多人资料、宠物或任务查询即可完成换图。
 	h.movePlayerScenePresence(sess.PlayerID, authoritativeSceneID, decision.ToSceneID)
 	snapshotStartedAt := time.Now()
-	if err := h.sendWorldResyncWithOnlinePlayers(conn, decision.ToSceneID, decision.SpawnPos, false); err != nil {
+	if err := h.sendWorldResyncWithOnlinePlayers(conn, decision.ToSceneID, decision.SpawnPos, false, transferSeq); err != nil {
 		return err
 	}
 	h.logSceneTransferTiming(sess.PlayerID, profileElapsed, redisLoadElapsed, redisReserveElapsed, evaluateElapsed, persistElapsed, time.Since(snapshotStartedAt), time.Since(transitionStartedAt))
@@ -432,7 +451,11 @@ func (h *WorldHandler) HandleMoveIntent(conn packetSender, packet *protocol.Pack
 			_ = pushQuestUpdates(conn, changedQuests)
 		}
 	}
-	return h.pushPendingSceneTrigger(ctx, conn, sess.PlayerID, decision.ToSceneID)
+	// 任务推进后才做最终剧情判定，避免漏掉本次进图刚刚满足的条件。
+	if decision.HasPendingStory || transferSeq == 0 {
+		return h.pushPendingSceneTrigger(ctx, conn, sess.PlayerID, decision.ToSceneID)
+	}
+	return nil
 }
 
 // handleSameSceneMovement 记录客户端上报的同场景位置，并把表现状态广播给同场景其他玩家。
@@ -1195,26 +1218,39 @@ func (h *WorldHandler) logSceneTransferTiming(playerID uint64, profileElapsed ti
 }
 
 func (h *WorldHandler) sendWorldResync(conn packetSender, sceneID uint32, selfPos world.Vec2i) error {
-	return h.sendWorldResyncWithOnlinePlayers(conn, sceneID, selfPos, true)
+	return h.sendWorldResyncWithOnlinePlayers(conn, sceneID, selfPos, true, 0)
 }
 
 // sendWorldResyncWithOnlinePlayers 推送权威场景快照；切图关键路径可先省略在线玩家，再通过实体进入推送补齐。
-func (h *WorldHandler) sendWorldResyncWithOnlinePlayers(conn packetSender, sceneID uint32, selfPos world.Vec2i, includeOnlinePlayers bool) error {
+func (h *WorldHandler) sendWorldResyncWithOnlinePlayers(conn packetSender, sceneID uint32, selfPos world.Vec2i, includeOnlinePlayers bool, transferSeq uint32) error {
 	startedAt := time.Now()
 	sess, err := h.sessionService.GetByConnID(conn.ID())
 	if err != nil {
 		return sendError(conn, 0, errcode.WSCodeSessionInvalid, "session invalid")
 	}
 
+	// 地图实体依赖玩家剧情，暗雷仅依赖场景。并发读取后再统一下发，避免两段等待相加。
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var wildEncounter protocol.WildEncounterConfig
+	var wildElapsed time.Duration
+	wildDone := make(chan error, 1)
+	go func() {
+		started := time.Now()
+		var wildErr error
+		wildEncounter, wildErr = h.loadWildEncounterConfig(ctx, sceneID)
+		wildElapsed = time.Since(started)
+		wildDone <- wildErr
+	}()
 	snapshotStartedAt := time.Now()
-	snapshot, err := h.worldService.GetSceneSnapshot(context.Background(), sess.PlayerID, sceneID, selfPos)
+	snapshot, err := h.worldService.GetSceneSnapshot(ctx, sess.PlayerID, sceneID, selfPos)
 	snapshotElapsed := time.Since(snapshotStartedAt)
 	if err != nil {
+		cancel()
+		<-wildDone
 		return sendError(conn, 0, errcode.WSCodeWorldMoveFailed, "load scene snapshot failed")
 	}
-	wildStartedAt := time.Now()
-	wildEncounter, err := h.loadWildEncounterConfig(context.Background(), snapshot.SceneID)
-	wildElapsed := time.Since(wildStartedAt)
+	err = <-wildDone
 	if err != nil {
 		return sendError(conn, 0, errcode.WSCodeWorldMoveFailed, "load wild encounter config failed")
 	}
@@ -1226,11 +1262,12 @@ func (h *WorldHandler) sendWorldResyncWithOnlinePlayers(conn packetSender, scene
 	}
 	onlineElapsed := time.Since(onlineStartedAt)
 	packet, err := protocol.NewJSONPacket(protocol.CmdWorldResyncPush, 0, errcode.WSCodeSuccess, protocol.WorldResyncPush{
-		SceneID:        snapshot.SceneID,
-		SelfPos:        protocol.Vec2i{X: snapshot.SelfPos.X, Y: snapshot.SelfPos.Y},
-		SceneVersion:   snapshot.SceneVersion,
-		NearbyEntities: nearbyEntities,
-		WildEncounter:  wildEncounter,
+		TransferMoveSeq: transferSeq,
+		SceneID:         snapshot.SceneID,
+		SelfPos:         protocol.Vec2i{X: snapshot.SelfPos.X, Y: snapshot.SelfPos.Y},
+		SceneVersion:    snapshot.SceneVersion,
+		NearbyEntities:  nearbyEntities,
+		WildEncounter:   wildEncounter,
 	})
 	if err != nil {
 		return err

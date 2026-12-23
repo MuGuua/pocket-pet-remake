@@ -349,6 +349,8 @@ type MoveIntentReq struct {
 }
 
 type MoveIntentResp struct {
+	// 仅普通跨图且无待播剧情时返回正版本，允许客户端在完整快照之前显示落点。
+	SceneVersion uint32 `json:"scene_version,omitempty"`
 	Accepted     bool   `json:"accepted"`
 	MoveSeq      uint32 `json:"move_seq"`
 	SceneID      uint32 `json:"scene_id"`
@@ -591,11 +593,13 @@ type EntityLeavePush struct {
 }
 
 type WorldResyncPush struct {
-	SceneID        uint32              `json:"scene_id"`
-	SelfPos        Vec2i               `json:"self_pos"`
-	SceneVersion   uint32              `json:"scene_version"`
-	NearbyEntities []EntityBrief       `json:"nearby_entities"`
-	WildEncounter  WildEncounterConfig `json:"wild_encounter"`
+	// 与提前亮屏的传送确认配对。重连、普通纠错及旧客户端请求不依赖此字段。
+	TransferMoveSeq uint32              `json:"transfer_move_seq,omitempty"`
+	SceneID         uint32              `json:"scene_id"`
+	SelfPos         Vec2i               `json:"self_pos"`
+	SceneVersion    uint32              `json:"scene_version"`
+	NearbyEntities  []EntityBrief       `json:"nearby_entities"`
+	WildEncounter   WildEncounterConfig `json:"wild_encounter"`
 }
 
 // WildEncounterConfig 描述当前地图暗雷遭遇参数，由服务端在进图/切图时下发，客户端本地按步判定。

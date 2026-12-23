@@ -45,6 +45,11 @@ func (r *Router) Handle(conn packetSender, raw []byte) error {
 		return sendError(conn, 0, errcode.WSCodeInvalidPacket, "invalid packet")
 	}
 
+	return r.handlePacket(conn, packet)
+}
+
+// 复用接收阶段已校验的消息，避免合并移动上报时重复校验整包。
+func (r *Router) handlePacket(conn packetSender, packet *protocol.Packet) error {
 	switch packet.Cmd {
 	case protocol.CmdWSAuthReq:
 		return r.authHandler.Handle(conn, packet)

@@ -195,13 +195,31 @@ func set_world_snapshot(payload: Dictionary) -> void:
         var lineup_variant: Variant = payload.get("lineup", [])
         lineup = lineup_variant.duplicate(true) if lineup_variant is Array else []
 
+    _apply_wild_encounter_config(payload)
+    world_snapshot_changed.emit()
+    pets_changed.emit()
+
+## payload 是通过序号与场景版本核验的补充包，只合并场景数据，保留人物位置和实时同屏状态。
+func apply_scene_details(payload: Dictionary) -> void:
+    ## 服务端省略同屏玩家时仅补齐静态实体，不覆盖提前抵达的同屏推送。
+    var entries: Variant = payload.get("nearby_entities", [])
+    if entries is Array:
+        for entry: Variant in entries:
+            if entry is Dictionary and entry.has("entity_id"):
+                var entity_id: int = int(entry["entity_id"])
+                if not nearby_entities.has(entity_id):
+                    nearby_entities[entity_id] = entry.duplicate(true)
+    _apply_wild_encounter_config(payload)
+    world_snapshot_changed.emit()
+
+
+## payload 来自完整快照或补充包。仅有落点时清空旧地图暗雷，直到目标地图配置就绪。
+func _apply_wild_encounter_config(payload: Dictionary) -> void:
     var wild_encounter_variant: Variant = payload.get("wild_encounter", {})
     wild_encounter_config = wild_encounter_variant.duplicate(true) if wild_encounter_variant is Dictionary else {}
     if not wild_encounter_config.is_empty():
         scene_snapshot["wild_encounter"] = wild_encounter_config.duplicate(true)
 
-    world_snapshot_changed.emit()
-    pets_changed.emit()
 
 # 把客户端当前场景坐标写入玩家快照，供开战上报与服务端 return_pos 对齐。
 func sync_player_scene_position(scene_position: Vector2) -> void:

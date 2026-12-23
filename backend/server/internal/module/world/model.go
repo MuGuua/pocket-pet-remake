@@ -66,11 +66,13 @@ type SceneSnapshot struct {
 }
 
 type MoveDecision struct {
-	Accepted     bool
-	SceneVersion uint32
-	ToSceneID    uint32
-	SpawnPos     Vec2i
-	Reason       string
+	// 目标地图仍有未消费的剧情时保留原始转场顺序，任务推进后再判定是否播放。
+	HasPendingStory bool
+	Accepted        bool
+	SceneVersion    uint32
+	ToSceneID       uint32
+	SpawnPos        Vec2i
+	Reason          string
 }
 
 // MovementState 保存在线玩家最近一次上报的移动状态；高精度坐标使用千分之一场景格定点整数。

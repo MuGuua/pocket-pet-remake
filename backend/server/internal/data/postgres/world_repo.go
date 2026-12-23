@@ -3,7 +3,7 @@ package postgres
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
+
 	"errors"
 
 	"pocket-pet-remake/server/internal/module/world"
@@ -339,14 +339,35 @@ var worldScenes = map[uint32]sceneData{
 }
 
 const listSceneEntitiesQuery = `
-SELECT entity_id, entity_type, display_name, visibility_conditions_json
+SELECT entity_id, entity_type, display_name
 FROM world_entity_definition
 WHERE scene_id = $1 AND status = 1
+-- 缺少任何一个非空剧情标记时隐藏该实体。没有条件的实体无需访问玩家标记表。
+  AND NOT EXISTS (
+    SELECT 1 FROM jsonb_array_elements_text(
+      CASE WHEN jsonb_typeof(visibility_conditions_json->'required_flags') = 'array'
+           THEN visibility_conditions_json->'required_flags' ELSE '[]'::jsonb END
+    ) AS required(flag_key)
+    WHERE required.flag_key <> '' AND ($2::bigint = 0 OR NOT EXISTS (
+      SELECT 1 FROM player_story_flag f
+      WHERE f.player_id = $2 AND f.flag_key = required.flag_key
+    ))
+  )
 ORDER BY entity_id ASC
 `
 
+// 与准入查询共用一次数据库往返。进图任务可能改变剧情前置条件，这里只检查一次性标记。
+const pendingSceneStorySQL = `EXISTS (
+    SELECT 1 FROM scene_entry_trigger t
+    WHERE t.scene_id = $1 AND t.status = 1
+      AND NOT EXISTS (
+        SELECT 1 FROM player_story_flag f
+        WHERE f.player_id = $2 AND f.flag_key = t.once_flag_key
+      )
+)`
+
 const getMapTeleportTargetQuery = `
-SELECT teleport.center_x, teleport.center_y, scene.required_level, scene.status
+SELECT teleport.center_x, teleport.center_y, scene.required_level, scene.status, ` + pendingSceneStorySQL + `
 FROM world_map_teleport_node AS teleport
 JOIN world_scene_definition AS scene ON scene.scene_id = teleport.scene_id
 WHERE teleport.scene_id = $1
@@ -466,7 +487,7 @@ func (r *WorldRepository) GetSceneSnapshot(ctx context.Context, playerID uint64,
 		return nil, world.ErrSnapshotUnavailable
 	}
 
-	rows, err := r.db.QueryContext(ctx, listSceneEntitiesQuery, sceneID)
+	rows, err := r.db.QueryContext(ctx, listSceneEntitiesQuery, sceneID, playerID)
 	if err != nil {
 		return nil, err
 	}
@@ -475,21 +496,13 @@ func (r *WorldRepository) GetSceneSnapshot(ctx context.Context, playerID uint64,
 	nearby := []world.Entity{}
 	for rows.Next() {
 		var value world.Entity
-		var visibilityConditionsJSON []byte
+
 		if err := rows.Scan(
 			&value.EntityID,
 			&value.EntityType,
 			&value.Name,
-			&visibilityConditionsJSON,
 		); err != nil {
 			return nil, err
-		}
-		visible, err := r.entityVisibleForPlayer(ctx, playerID, visibilityConditionsJSON)
-		if err != nil {
-			return nil, err
-		}
-		if !visible {
-			continue
 		}
 		// NPC 坐标由客户端场景资源维护；服务端快照只保留 entity_id/name 供交互与附近列表使用。
 		value.Pos = world.Vec2i{}
@@ -515,46 +528,7 @@ func (r *WorldRepository) GetSceneSnapshot(ctx context.Context, playerID uint64,
 	}, nil
 }
 
-// entityVisibleForPlayer 根据 world_entity_definition.visibility_conditions_json 判断 NPC 是否对当前玩家可见。
-// 第一版只支持 required_flags，后续任务状态、等级、活动开关都可以继续扩展到这里。
-func (r *WorldRepository) entityVisibleForPlayer(ctx context.Context, playerID uint64, raw []byte) (bool, error) {
-	conditions := struct {
-		RequiredFlags []string `json:"required_flags"`
-	}{}
-	if len(raw) == 0 || string(raw) == "{}" || string(raw) == "null" {
-		return true, nil
-	}
-	if err := json.Unmarshal(raw, &conditions); err != nil {
-		return true, nil
-	}
-	if len(conditions.RequiredFlags) == 0 {
-		return true, nil
-	}
-	if playerID == 0 {
-		return false, nil
-	}
-	for _, flagKey := range conditions.RequiredFlags {
-		if flagKey == "" {
-			continue
-		}
-		var exists bool
-		err := r.db.QueryRowContext(ctx, `
-SELECT EXISTS (
-  SELECT 1 FROM player_story_flag
-  WHERE player_id = $1 AND flag_key = $2
-)
-`, playerID, flagKey).Scan(&exists)
-		if err != nil {
-			return false, err
-		}
-		if !exists {
-			return false, nil
-		}
-	}
-	return true, nil
-}
-
-func (r *WorldRepository) EvaluateTransfer(ctx context.Context, _ uint64, playerLevel uint32, sceneID uint32, currentPos world.Vec2i, targetSceneID uint32, portalID uint32) (*world.MoveDecision, error) {
+func (r *WorldRepository) EvaluateTransfer(ctx context.Context, playerID uint64, playerLevel uint32, sceneID uint32, currentPos world.Vec2i, targetSceneID uint32, portalID uint32) (*world.MoveDecision, error) {
 	decision := &world.MoveDecision{
 		SceneVersion: 1,
 		ToSceneID:    sceneID,
@@ -606,11 +580,11 @@ func (r *WorldRepository) EvaluateTransfer(ctx context.Context, _ uint64, player
 		var requiredLevel uint32
 		var status uint32
 		err := r.db.QueryRowContext(ctx, `
-SELECT required_level, status
+SELECT required_level, status, `+pendingSceneStorySQL+`
 FROM world_scene_definition
 WHERE scene_id = $1
 LIMIT 1
-`, targetSceneID).Scan(&requiredLevel, &status)
+`, targetSceneID, playerID).Scan(&requiredLevel, &status, &decision.HasPendingStory)
 		if errors.Is(err, sql.ErrNoRows) {
 			decision.Accepted = false
 			decision.Reason = "target scene unavailable"
@@ -633,7 +607,7 @@ LIMIT 1
 }
 
 // EvaluateMapTeleport 只接受数据库中已启用的地图节点，并使用服务端配置的中心格作为权威出生点。
-func (r *WorldRepository) EvaluateMapTeleport(ctx context.Context, _ uint64, playerLevel uint32, sceneID uint32, currentPos world.Vec2i, targetSceneID uint32) (*world.MoveDecision, error) {
+func (r *WorldRepository) EvaluateMapTeleport(ctx context.Context, playerID uint64, playerLevel uint32, sceneID uint32, currentPos world.Vec2i, targetSceneID uint32) (*world.MoveDecision, error) {
 	decision := &world.MoveDecision{
 		SceneVersion: 1,
 		ToSceneID:    sceneID,
@@ -651,7 +625,7 @@ func (r *WorldRepository) EvaluateMapTeleport(ctx context.Context, _ uint64, pla
 	var center world.Vec2i
 	var requiredLevel uint32
 	var status uint32
-	err := r.db.QueryRowContext(ctx, getMapTeleportTargetQuery, targetSceneID).Scan(&center.X, &center.Y, &requiredLevel, &status)
+	err := r.db.QueryRowContext(ctx, getMapTeleportTargetQuery, targetSceneID, playerID).Scan(&center.X, &center.Y, &requiredLevel, &status, &decision.HasPendingStory)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			decision.Reason = "map teleport unavailable"
